@@ -1,830 +1,826 @@
 <div align="center">
 
-<img src="https://cdn-icons-png.flaticon.com/512/2920/2920277.png" alt="Logo do Projeto" width="110" />
+**🌐 Choose Language / Selecione o Idioma / Elija el Idioma**
 
-# 🚀 Workshop Spring Boot 3 & JPA
-
-### API REST de Gerenciamento de Usuários — Documentação Completa de Engenharia
-
-Um projeto educacional com Spring Boot 3 + Spring Data JPA + H2, documentado de ponta a ponta
-com requisitos, diagramas UML, modelagem de dados, DFD, arquitetura, personas e wireframes.
-
-![Status](https://img.shields.io/badge/STATUS-EM%20DESENVOLVIMENTO-yellow?style=for-the-badge)
-![Java](https://img.shields.io/badge/JAVA-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/SPRING%20BOOT-3.x-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![H2](https://img.shields.io/badge/H2%20DATABASE-IN%20MEMORY-FF0000?style=for-the-badge&logo=h2&logoColor=white)
-![License](https://img.shields.io/badge/LICEN%C3%87A-MIT-blue?style=for-the-badge)
-
-### 🌐 Choose Language / Selecione o idioma / Elija el idioma
-
-[![English](https://img.shields.io/badge/ENGLISH-README.md-success?style=for-the-badge)](./README.md)
-[![Português](https://img.shields.io/badge/PORTUGU%C3%8AS-ATUAL-yellow?style=for-the-badge)](./README_PT.md)
-[![Español](https://img.shields.io/badge/ESPAÑOL-README__ES.md-red?style=for-the-badge)](./README_ES.md)
+[![🇺🇸 English](https://img.shields.io/badge/🇺🇸%20English-README.md-005CA5?style=for-the-badge)](README.md)&nbsp;&nbsp;&nbsp;[![🇧🇷 Português](https://img.shields.io/badge/🇧🇷%20Português-Atual-009C3B?style=for-the-badge)](README_PT.md)&nbsp;&nbsp;&nbsp;[![🇪🇸 Español](https://img.shields.io/badge/🇪🇸%20Español-README__ES.md-C60B1E?style=for-the-badge)](README_ES.md)
 
 </div>
 
 ---
 
-## 📘 Sobre o Projeto
+<div align="center">
 
-> Este projeto é um **workshop prático** para construção de uma API RESTful com **Spring Boot 3**
-> e **Spring Data JPA**, utilizando um banco de dados **H2 em memória**. Sua funcionalidade
-> principal atual é um **recurso de Usuário** exposto via HTTP/JSON, projetado como base para
-> um módulo CRUD completo.
->
-> Este README documenta o projeto da mesma forma que um produto de software real seria
-> especificado: requisitos, casos de uso, rastreabilidade, SRS, diagramas UML, dicionário de
-> dados, fluxo de dados, arquitetura, personas, jornadas e wireframes de interface.
-
----
-
-## 📑 Sumário
-
-- [1. Requisitos](#1-requisitos)
-- [2. Casos de Uso](#2-casos-de-uso)
-- [3. Matriz de Rastreabilidade de Requisitos](#3-matriz-de-rastreabilidade-de-requisitos)
-- [4. Documento de Especificação de Requisitos de Software (SRS)](#4-documento-de-especificação-de-requisitos-de-software-srs)
-- [5. Diagramas UML e Estruturais](#5-diagramas-uml-e-estruturais)
-- [6. Modelo de Dados e Dicionário de Dados](#6-modelo-de-dados-e-dicionário-de-dados)
-- [7. Diagrama de Fluxo de Dados (DFD)](#7-diagrama-de-fluxo-de-dados-dfd)
-- [8. Diagrama de Arquitetura e Fluxograma](#8-diagrama-de-arquitetura-e-fluxograma)
-- [9. Persona e Mapa de Jornada do Usuário](#9-persona-e-mapa-de-jornada-do-usuário)
-- [10. Wireframes e Mockups](#10-wireframes-e-mockups)
-- [🚀 Instalação e Execução](#-instalação-e-execução)
-- [👨‍💻 Autor](#-autor)
-
----
-
-## 1. Requisitos
-
-<details>
-<summary><strong>📕 1.1 Requisitos Funcionais (RF)</strong></summary>
-
-| ID | Requisito | Prioridade |
-|:---|:------------|:--------:|
-| **RF01** | O sistema deve listar todos os usuários cadastrados (`GET /users`). | Alta |
-| **RF02** | O sistema deve buscar um usuário específico por ID (`GET /users/{id}`). | Alta |
-| **RF03** | O sistema deve permitir cadastrar um novo usuário (`POST /users`). | Alta |
-| **RF04** | O sistema deve permitir atualizar os dados de um usuário existente (`PUT /users/{id}`). | Média |
-| **RF05** | O sistema deve permitir excluir um usuário por ID (`DELETE /users/{id}`). | Média |
-| **RF06** | O sistema deve fornecer um console web para inspecionar o banco H2 (`/h2-console`). | Baixa |
-| **RF07** | O sistema deve persistir entidades `User` na tabela `tb_user` via JPA. | Alta |
-
-</details>
-
-<details>
-<summary><strong>📗 1.2 Requisitos Não Funcionais (RNF)</strong></summary>
-
-| ID | Requisito | Categoria |
-|:---|:------------|:---------|
-| **RNF01** | As respostas da API devem ser retornadas em formato JSON. | Usabilidade |
-| **RNF02** | A aplicação deve iniciar com servidor Tomcat embutido na porta `8080`. | Portabilidade |
-| **RNF03** | O banco de dados deve rodar em memória (H2), sem necessidade de configuração externa. | Implantação |
-| **RNF04** | O código deve seguir arquitetura em camadas (Entidade / Repositório / Resource). | Manutenibilidade |
-| **RNF05** | O sistema deve funcionar em Java 17+ e Spring Boot 3.x. | Compatibilidade |
-| **RNF06** | O tempo médio de resposta para consultas simples deve ser inferior a 200ms em ambiente de dev. | Desempenho |
-| **RNF07** | Senhas não devem ser expostas em logs (futuro: hashing com BCrypt). | Segurança |
-
-</details>
-
-<details>
-<summary><strong>📙 1.3 Regras de Negócio (RN)</strong></summary>
-
-| ID | Regra |
-|:---|:-----|
-| **RN01** | Cada usuário deve possuir um endereço de `email` único. |
-| **RN02** | O campo `id` é gerado automaticamente pelo banco e é imutável. |
-| **RN03** | Os campos `name` e `email` são obrigatórios e não podem ser vazios. |
-| **RN04** | Um usuário não pode ser excluído se estiver referenciado por outras entidades (futuro: Pedidos). |
-| **RN05** | A atualização de um usuário não pode alterar seu `id`. |
-
-</details>
-
-<details>
-<summary><strong>📒 1.4 Requisitos de Domínio</strong></summary>
-
-| Termo | Definição |
-|:-----|:-----------|
-| **User (Usuário)** | Pessoa cadastrada no sistema, identificada por id, nome, email, telefone e senha. |
-| **Resource (Controller)** | Componente Spring responsável por expor endpoints REST (`UserResource`). |
-| **Repository** | Interface Spring Data JPA responsável pelas operações de persistência de `User`. |
-| **Entity** | Classe Java mapeada para uma tabela relacional via anotações JPA. |
-| **DTO** | Data Transfer Object — camada futura para desacoplar entidades dos payloads da API. |
-
-</details>
-
-<details>
-<summary><strong>📓 1.5 Requisitos de Dados</strong></summary>
-
-| Campo | Tipo | Restrição |
-|:------|:-----|:-----------|
-| `id` | `Long` | Chave primária, auto-incremento |
-| `name` | `String` | Obrigatório, máx. 100 caracteres |
-| `email` | `String` | Obrigatório, único, formato de e-mail válido |
-| `phone` | `String` | Opcional, formato numérico |
-| `password` | `String` | Obrigatório, armazenado de forma segura (futuro: hash) |
-
-</details>
-
-<details>
-<summary><strong>📔 1.6 Requisitos de Interface</strong></summary>
-
-| Interface | Descrição |
-|:----------|:-------------|
-| **API REST (JSON sobre HTTP)** | Interface principal consumida por clientes (Postman, apps frontend). |
-| **Console Web H2** | Interface no navegador em `/h2-console` para inspeção do banco. |
-| **Swagger / OpenAPI (planejado)** | Documentação interativa futura da API. |
-
-</details>
-
----
-
-## 2. Casos de Uso
-
-<details>
-<summary><strong>🧩 Diagrama de Casos de Uso e Especificações</strong></summary>
-
-```mermaid
-graph LR
-    Admin((👤 Administrador))
-    Cliente((👤 Cliente da API))
-
-    UC1([Cadastrar Usuário])
-    UC2([Listar Usuários])
-    UC3([Visualizar Detalhes do Usuário])
-    UC4([Atualizar Usuário])
-    UC5([Excluir Usuário])
-    UC6([Acessar Console H2])
-
-    Admin --> UC1
-    Admin --> UC4
-    Admin --> UC5
-    Admin --> UC6
-    Cliente --> UC2
-    Cliente --> UC3
+```
+██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗███████╗██╗  ██╗ ██████╗ ██████╗
+██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝██╔════╝██║  ██║██╔═══██╗██╔══██╗
+██║ █╗ ██║██║   ██║██████╔╝█████╔╝ ███████╗███████║██║   ██║██████╔╝
+██║███╗██║██║   ██║██╔══██╗██╔═██╗ ╚════██║██╔══██║██║   ██║██╔═══╝
+╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗███████║██║  ██║╚██████╔╝██║
+ ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝
+       Workshop de API REST Spring Boot 3 — Checkpoint Fundacional
 ```
 
-### UC01 — Cadastrar Usuário
+---
 
-| Campo | Descrição |
-|:------|:-------------|
-| **Ator** | Administrador |
-| **Descrição** | Cria um novo registro de usuário no sistema. |
-| **Pré-condições** | Nenhuma |
-| **Fluxo Principal** | 1. Ator envia `POST /users` com os dados do usuário.<br>2. Sistema valida os campos obrigatórios.<br>3. Sistema persiste o novo `User`.<br>4. Sistema retorna `201 Created` com o recurso. |
-| **Fluxo Alternativo** | Se o `email` já existir → retorna `409 Conflict`. |
-| **Pós-condições** | Uma nova linha é adicionada à `tb_user`. |
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Gradle](https://img.shields.io/badge/Gradle-Groovy%20DSL-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org/)
+[![REST](https://img.shields.io/badge/API-REST-FF6B35?style=for-the-badge)]()
+[![JUnit](https://img.shields.io/badge/JUnit-5-25A162?style=for-the-badge&logo=junit5&logoColor=white)](https://junit.org/junit5/)
+[![Status](https://img.shields.io/badge/Status-Checkpoint%20Inicial-FCC624?style=for-the-badge)]()
 
-### UC02 — Listar Usuários
+<br/>
 
-| Campo | Descrição |
-|:------|:-------------|
-| **Ator** | Cliente da API |
-| **Descrição** | Recupera todos os usuários cadastrados. |
-| **Pré-condições** | Nenhuma |
-| **Fluxo Principal** | 1. Ator envia `GET /users`.<br>2. Sistema consulta `tb_user` via `UserRepository`.<br>3. Sistema retorna `200 OK` com uma lista JSON. |
-| **Fluxo Alternativo** | Se não houver usuários → retorna um array vazio. |
-| **Pós-condições** | Nenhuma (somente leitura) |
+> **Um projeto de workshop de API REST com Spring Boot 3, capturado em seu checkpoint inicial**
+> um único recurso `User` em memória, antes de JPA, banco de dados ou qualquer tipo de persistência ser introduzido.
 
-### UC05 — Excluir Usuário
+<br/>
 
-| Campo | Descrição |
-|:------|:-------------|
-| **Ator** | Administrador |
-| **Descrição** | Remove um usuário do sistema permanentemente. |
-| **Pré-condições** | O usuário com o `id` informado deve existir. |
-| **Fluxo Principal** | 1. Ator envia `DELETE /users/{id}`.<br>2. Sistema verifica a existência.<br>3. Sistema exclui o registro.<br>4. Sistema retorna `204 No Content`. |
-| **Fluxo Alternativo** | Se o `id` não for encontrado → retorna `404 Not Found`. |
-| **Pós-condições** | A linha é removida da `tb_user`. |
+![Java Files](https://img.shields.io/badge/Arquivos%20Java-4-ED8B00?flat-square)
+![Endpoints](https://img.shields.io/badge/Endpoints%20REST-1-6DB33F?style=flat-square)
+![Entities](https://img.shields.io/badge/Entidades-1%20(POJO)-FF6B35?style=flat-square)
+![Persistence](https://img.shields.io/badge/Persistência-Ainda%20Não-B71C1C?style=flat-square)
+![Gradle](https://img.shields.io/badge/Build-Gradle%20Wrapper-02303A?style=flat-square)
 
-</details>
+</div>
 
 ---
 
-## 3. Matriz de Rastreabilidade de Requisitos
+## 📑 Índice
 
 <details>
-<summary><strong>🔗 RF ↔ Caso de Uso ↔ Componente ↔ Diagrama</strong></summary>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
 
-| Requisito | Caso de Uso | Componente Implementador | Diagrama Relacionado |
-|:------------|:---------|:------------------------|:-----------------|
-| RF01 | UC02 - Listar Usuários | `UserResource.findAll()` | Sequência, Classes |
-| RF02 | UC03 - Visualizar Detalhes | `UserResource.findById()` | Sequência, Classes |
-| RF03 | UC01 - Cadastrar Usuário | `UserResource.insert()` | Atividades, Sequência |
-| RF04 | UC04 - Atualizar Usuário | `UserResource.update()` | Máquina de Estados |
-| RF05 | UC05 - Excluir Usuário | `UserResource.delete()` | Máquina de Estados |
-| RF06 | UC06 - Acessar Console H2 | `application.properties` | Implantação |
-| RF07 | Todos os casos de uso CRUD | `User`, `UserRepository` | DER, Classes |
+<table>
+<tr>
+<td valign="top" width="50%">
 
-</details>
+**🏗️ Sistema**
+- [Visão Geral](#-visão-geral)
+- [Arquitetura do Sistema](#-arquitetura-do-sistema)
+- [Stack Tecnológica](#-stack-tecnológica)
+- [Padrões de Projeto Aplicados](#-padrões-de-projeto-aplicados)
+- [Estrutura do Projeto](#-estrutura-do-projeto)
+
+**📦 Módulos**
+- [CourseApplication — Bootstrap](#-courseapplication--bootstrap)
+- [User — POJO de Domínio](#-user--pojo-de-domínio)
+- [UserResource — Controlador REST](#-userresource--controlador-rest)
+- [Configuração da Aplicação](#-configuração-da-aplicação)
+
+</td>
+<td valign="top" width="50%">
+
+**💼 Negócio**
+- [Regras de Negócio](#-regras-de-negócio)
+- [Requisitos Funcionais](#-requisitos-funcionais)
+- [Requisitos Não Funcionais](#-requisitos-não-funcionais)
+
+**📐 Design**
+- [Modelo de Dados](#-modelo-de-dados)
+- [Fluxos do Sistema](#-fluxos-do-sistema)
+
+**🔐 Segurança & Operações**
+- [Segurança](#-segurança)
+- [Instalação & Execução](#-instalação--execução)
+- [Testes Automatizados](#-testes-automatizados)
+- [Métricas & Monitoramento](#-métricas--monitoramento)
+- [Limitações Conhecidas](#-limitações-conhecidas)
+
+</td>
+</tr>
+</table>
 
 ---
 
-## 4. Documento de Especificação de Requisitos de Software (SRS)
+</details>
+
+## 🌟 Visão Geral
 
 <details>
-<summary><strong>📄 Documento SRS Completo</strong></summary>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
 
-### 4.1 Introdução
-Este documento especifica os requisitos do **módulo de Gerenciamento de Usuários** do
-projeto Workshop Spring Boot 3 & JPA. Destina-se a desenvolvedores, avaliadores e
-estudantes que estudam arquitetura em camadas com Spring Boot.
+**workshop-springboot3-jpa** é o módulo Gradle de um curso de treinamento em Spring Boot 3. Apesar do nome do repositório, o checkpoint capturado neste diretório de trabalho é o primeiríssimo: um único `@RestController`, um POJO `User` simples, e nenhum JPA, Spring Data, driver de banco de dados ou anotação `@Entity` em nenhum lugar do código-fonte. As dependências `spring-boot-starter-data-jpa` e qualquer driver JDBC/H2 que um checkpoint posterior deste curso normalmente adicionaria **não estão presentes** em `build.gradle`.
 
-### 4.2 Descrição Geral
-O sistema é uma API REST de módulo único que expõe operações CRUD sobre um recurso `User`,
-persistido em um banco de dados relacional H2 em memória através do Spring Data JPA.
+O que existe hoje é uma aplicação Spring Boot 3 mínima e executável, que inicia um servidor Tomcat embarcado e expõe um único endpoint `GET /users` fixo, retornando um único objeto `User` em memória construído diretamente no controlador. Este é o estágio de scaffolding do workshop, o estágio anterior à introdução de `@Entity`, `JpaRepository` e um banco de dados relacional pelo instrutor, motivo pelo qual este README documenta o projeto honestamente como um **checkpoint pré-persistência**, em vez de inventar comportamento JPA que não está no código.
 
-### 4.3 Funcionalidades do Sistema
-- **Funcionalidade 1 — Listagem de Usuários** (RF01): retorna todos os usuários em JSON.
-- **Funcionalidade 2 — Busca de Usuário** (RF02): retorna um único usuário por ID.
-- **Funcionalidade 3 — Cadastro de Usuário** (RF03): persiste um novo usuário.
-- **Funcionalidade 4 — Atualização de Usuário** (RF04): atualiza os campos de um usuário existente.
-- **Funcionalidade 5 — Exclusão de Usuário** (RF05): remove um usuário por ID.
+### 🎯 Objetivos do Sistema
 
-### 4.4 Requisitos de Interface Externa
-- **Interfaces de Usuário**: console web H2 (`/h2-console`).
-- **Interfaces de Software**: REST/JSON consumido via clientes HTTP.
-- **Interfaces de Comunicação**: HTTP/1.1 sobre TCP, porta 8080.
-
-### 4.5 Requisitos Não Funcionais
-Ver [1.2 Requisitos Não Funcionais](#1-requisitos).
-
-### 4.6 Restrições
-- Deve rodar em Java 17+.
-- Deve usar Spring Boot 3.x e Spring Data JPA.
-- O banco de dados deve permanecer H2 (em memória) para o escopo do workshop.
-
-</details>
+| Objetivo | Descrição |
+|-----------|-------------|
+| 🚀 **Aplicação Inicializável** | Iniciar uma aplicação Spring Boot 3 via `CourseApplication.main` |
+| 🌐 **Exposição REST** | Expor um endpoint HTTP em `/users` retornando JSON |
+| 🧍 **Modelagem de Domínio** | Representar um usuário com campos `id`, `name`, `email`, `phone`, `password` |
+| 🧪 **Scaffolding de Testes** | Fornecer um teste de fumaça de carregamento do contexto Spring |
+| 🧱 **Reprodutibilidade de Build** | Compilar e executar de forma consistente via Gradle Wrapper |
+| 📚 **Fundação do Curso** | Servir como o commit inicial sobre o qual JPA, Spring Data e banco de dados serão adicionados em etapas posteriores do curso |
 
 ---
 
-## 5. Diagramas UML e Estruturais
+</details>
+
+## 🏗️ Arquitetura do Sistema
 
 <details>
-<summary><strong>🧱 5.1 Diagrama de Classes</strong></summary>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+### Diagrama de Módulos
 
 ```mermaid
-classDiagram
-    class User {
-        -Long id
-        -String name
-        -String email
-        -String phone
-        -String password
-        +User()
-        +User(id, name, email, phone, password)
-        +getId() Long
-        +setId(Long)
-        +getName() String
-        +setName(String)
-        +getEmail() String
-        +setEmail(String)
-        +getPhone() String
-        +setPhone(String)
-        +getPassword() String
-        +setPassword(String)
-        +equals(Object) boolean
-        +hashCode() int
-    }
+flowchart TB
+    subgraph BOOT["🚀  BOOTSTRAP"]
+        MAIN["CourseApplication.java\n─────────────────────\n@SpringBootApplication\nmain(String[] args)\nSpringApplication.run"]
+    end
 
-    class UserRepository {
-        <<interface>>
-        +findAll() List~User~
-        +findById(Long) Optional~User~
-        +save(User) User
-        +deleteById(Long) void
-    }
+    subgraph WEB["🌐  CAMADA WEB"]
+        CTRL["UserResource.java\n─────────────────────\n@RestController\n@RequestMapping /users\nfindAll() : ResponseEntity<User>"]
+    end
 
-    class UserResource {
-        +findAll() ResponseEntity~List~User~~
-        +findById(Long) ResponseEntity~User~
-        +insert(User) ResponseEntity~User~
-        +update(Long, User) ResponseEntity~User~
-        +delete(Long) ResponseEntity~Void~
-    }
+    subgraph DOMAIN["🧍  CAMADA DE DOMÍNIO"]
+        ENTITY["User.java\n─────────────────────\nid, name, email\nphone, password\nSerializable · equals/hashCode(id)"]
+    end
 
-    UserResource ..> UserRepository : utiliza
-    UserRepository ..> User : persiste
+    subgraph CONFIG["⚙️  CONFIGURAÇÃO"]
+        PROPS["application.properties\n─────────────────────\nspring.application.name=course"]
+        BUILD["build.gradle\n─────────────────────\nspring-boot-starter-web\ntestImplementation: starter-test"]
+    end
+
+    subgraph ABSENT["🚫  AINDA NÃO PRESENTE"]
+        direction LR
+        JPA["JPA / Spring Data\n─────────────────────\nSem @Entity\nSem JpaRepository"]
+        DB[("Banco de Dados\n─────────────────────\nSem H2 / Postgres\nSem config. de datasource")]
+    end
+
+    MAIN --> CTRL
+    CTRL -->|"instancia inline"| ENTITY
+    MAIN -.->|"lê"| PROPS
+    BUILD -.->|"declara dependências para"| MAIN
+    CTRL -.->|"dependeria de, quando introduzido"| JPA
+    JPA -.->|"persistiria em"| DB
+
+    style BOOT fill:#1e3a5f,color:#fff,stroke:#4a90d9
+    style WEB fill:#1a3a1a,color:#fff,stroke:#4caf50
+    style DOMAIN fill:#3a1a1a,color:#fff,stroke:#e57373
+    style CONFIG fill:#3a2a1a,color:#fff,stroke:#ffb74d
+    style ABSENT fill:#2a1a3a,color:#fff,stroke:#ce93d8
 ```
 
-</details>
-
-<details>
-<summary><strong>🧩 5.2 Diagrama de Objetos</strong></summary>
+### Camadas de Arquitetura
 
 ```mermaid
-classDiagram
-    class user_1 {
-        id = 1
-        name = "Maria Brown"
-        email = "maria@gmail.com"
-        phone = "988888888"
-        password = "123456"
-    }
-    class user_2 {
-        id = 2
-        name = "Alex Green"
-        email = "alex@gmail.com"
-        phone = "977777777"
-        password = "123456"
-    }
-    note for user_1 "Instância de User"
-    note for user_2 "Instância de User"
+flowchart LR
+    subgraph L1["🌐 Web"]
+        A1["UserResource\n@RestController"]
+    end
+    subgraph L2["🧍 Domínio"]
+        B1["User POJO\ncampos simples"]
+    end
+    subgraph L3["⚙️ Configuração"]
+        C1["application.properties\nbuild.gradle"]
+    end
+    subgraph L4["🚫 Persistência"]
+        D1["Não implementada\nneste checkpoint"]
+    end
+
+    L1 --> L2
+    L2 -.-> L4
+    C1 --> L1
+
+    style L1 fill:#1565C0,color:#fff
+    style L2 fill:#2E7D32,color:#fff
+    style L3 fill:#6A1B9A,color:#fff
+    style L4 fill:#BF360C,color:#fff
 ```
+
+A camada de controlador fala diretamente com um POJO de domínio, sem repositório, sem camada de serviço e sem camada de persistência no meio, já que nenhuma dessas camadas foi introduzida ainda neste checkpoint.
+
+---
 
 </details>
 
+## 🛠️ Stack Tecnológica
+
 <details>
-<summary><strong>🔁 5.3 Diagrama de Sequência — GET /users</strong></summary>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+<table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Tecnologia</th>
+<th>Versão</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="1"><strong>🧠 Linguagem</strong></td>
+<td>Java</td>
+<td>17</td>
+<td><code>sourceCompatibility = '17'</code> em <code>build.gradle</code></td>
+</tr>
+<tr>
+<td rowspan="2"><strong>🌱 Framework</strong></td>
+<td>Spring Boot</td>
+<td>3.2.4</td>
+<td>Plugin Gradle <code>org.springframework.boot</code></td>
+</tr>
+<tr>
+<td>Spring Dependency Management</td>
+<td>1.1.4</td>
+<td>Plugin <code>io.spring.dependency-management</code> — alinhamento de versões via BOM</td>
+</tr>
+<tr>
+<td rowspan="1"><strong>🌐 Web</strong></td>
+<td>spring-boot-starter-web</td>
+<td>gerenciado pelo BOM do Boot</td>
+<td>Tomcat embarcado, Spring MVC, serialização JSON via Jackson</td>
+</tr>
+<tr>
+<td rowspan="1"><strong>🧪 Testes</strong></td>
+<td>spring-boot-starter-test</td>
+<td>gerenciado pelo BOM do Boot</td>
+<td>JUnit 5, teste de fumaça `@SpringBootTest`</td>
+</tr>
+<tr>
+<td rowspan="2"><strong>🔧 Build</strong></td>
+<td>Gradle</td>
+<td>Groovy DSL (fixado via wrapper)</td>
+<td><code>build.gradle</code>, <code>settings.gradle</code></td>
+</tr>
+<tr>
+<td>Gradle Wrapper</td>
+<td>JAR + properties incluídos</td>
+<td><code>gradlew</code> / <code>gradlew.bat</code> — builds reprodutíveis sem instalação local do Gradle</td>
+</tr>
+<tr>
+<td rowspan="1"><strong>🚫 Ausente</strong></td>
+<td>JPA / Hibernate / H2 / qualquer driver JDBC</td>
+<td>—</td>
+<td>Nenhuma dessas dependências está declarada em <code>build.gradle</code> neste checkpoint</td>
+</tr>
+</tbody>
+</table>
+
+---
+
+</details>
+
+## 🎨 Padrões de Projeto Aplicados
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+| Padrão | Onde | Justificativa |
+|---------|-------|-----------|
+| 🧩 **Bootstrap por Convenção** | `@SpringBootApplication` em `CourseApplication` | Uma única anotação conecta component scan, auto-configuração e carregamento de properties |
+| 🌐 **Controlador/Recurso REST** | `@RestController` + `@RequestMapping("/users")` em `UserResource` | Mapeamento padrão do Spring MVC de um caminho HTTP para um método Java |
+| 📦 **DTO-como-Domínio (transitório)** | `User` funciona tanto como payload de transporte quanto como (futura) entidade de persistência | Típico do primeiro checkpoint de um workshop, antes de uma separação DTO/entidade ser introduzida |
+| 🪪 **Igualdade Baseada em Identidade** | `User.equals()` / `hashCode()` comparam apenas `id` via `Objects.hash(id)` | Antecipa a semântica de entidade JPA, onde a identidade deve se basear na chave primária |
+| 📨 **Envolvimento com ResponseEntity** | `ResponseEntity.ok().body(u)` em `findAll()` | Controle explícito do código de status HTTP junto com o corpo JSON |
+| 🔌 **Padrão Wrapper** | `gradlew` / `gradlew.bat` | Fixa a versão exata do Gradle para que todo colaborador compile de forma idêntica |
+
+---
+
+</details>
+
+## 📁 Estrutura do Projeto
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+```
+workshop-springboot3-jpa/
+│
+├── 📄 build.gradle                       # Plugins, dependências (apenas web + test), alvo Java 17
+├── 📄 settings.gradle                    # rootProject.name = 'course'
+├── 📄 gradlew / gradlew.bat              # Launchers do Gradle wrapper
+├── 📄 .gitignore                         # Regras padrão de ignore para Gradle/IDE
+│
+├── 📂 gradle/
+│   └── 📂 wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties     # Distribuição Gradle fixada
+│
+├── 📂 src/
+│   ├── 📂 main/
+│   │   ├── 📂 java/com/course/course/
+│   │   │   ├── 📄 CourseApplication.java       # Ponto de entrada @SpringBootApplication
+│   │   │   ├── 📂 entities/
+│   │   │   │   └── 📄 User.java                # POJO simples: id, name, email, phone, password
+│   │   │   └── 📂 resources/
+│   │   │       └── 📄 UserResource.java        # @RestController — GET /users
+│   │   │
+│   │   └── 📂 resources/
+│   │       └── 📄 application.properties       # spring.application.name=course
+│   │
+│   └── 📂 test/java/com/course/course/
+│       └── 📄 CourseApplicationTests.java      # Teste de fumaça @SpringBootTest de carregamento de contexto
+│
+├── 📄 README.md                          # 🇺🇸 English (primary)
+├── 📄 README_PT.md                       # 🇧🇷 Português
+└── 📄 README_ES.md                       # 🇪🇸 Español
+```
+
+> [!NOTE]
+> Ainda não há pacotes `repositories/`, `services/`, `dto/`, nem `application-test.properties`, e nenhum `src/main/resources/data.sql`, porque a persistência ainda não foi introduzida neste checkpoint.
+
+---
+
+</details>
+
+## 📦 Módulos do Sistema
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+### 🚀 CourseApplication — Bootstrap
+
+O único ponto de entrada da aplicação.
+
+| Responsabilidade | Implementação |
+|----------------|-----------------|
+| Bootstrap da aplicação | `@SpringBootApplication` dispara component scan + auto-configuração |
+| Ponto de entrada do processo | `public static void main(String[] args)` |
+| Inicialização em runtime | `SpringApplication.run(CourseApplication.class, args)` |
+
+---
+
+### 🧍 User — POJO de Domínio
+
+`com.course.course.entities.User` é uma classe Java simples, agnóstica de framework, **não** anotada com `@Entity`, `@Table` ou qualquer anotação JPA/Jakarta Persistence.
+
+| Campo | Tipo | Notas |
+|-------|------|-------|
+| `id` | `Long` | Definido manualmente pelo chamador; nenhuma estratégia de geração existe ainda |
+| `name` | `String` | Nome completo |
+| `email` | `String` | Não validado, sem anotação `@Email` |
+| `phone` | `String` | Texto livre, sem restrição de formato |
+| `password` | `String` | Armazenado e retornado como texto puro; ver [Segurança](#-segurança) |
+
+| Contrato | Implementação |
+|----------|-----------------|
+| `Serializable` | Implementa a interface marcadora com `serialVersionUID = 1L` |
+| Construtor sem argumentos | Necessário para frameworks que instanciam via reflexão |
+| Construtor com todos os argumentos | `User(Long, String, String, String, String)` |
+| Getters/Setters | Acessores JavaBean padrão para cada campo |
+| `equals()` / `hashCode()` | Identidade baseada apenas em `id`, via `Objects.hash(id)` / `Objects.equals(id, other.id)` |
+
+---
+
+### 🌐 UserResource — Controlador REST
+
+`com.course.course.resources.UserResource` é a única classe voltada para HTTP do projeto.
+
+| Elemento | Valor |
+|---------|-------|
+| Anotação de classe | `@RestController` |
+| Caminho base | `@RequestMapping(value = "/users")` |
+| Método | `findAll()` |
+| Verbo HTTP | `@GetMapping` (sem sufixo de caminho → responde a `GET /users`) |
+| Tipo de retorno | `ResponseEntity<User>` |
+| Comportamento | Constrói `new User(1L, "Maria", "maria@gmail.com", "999999", "12345")` inline e a retorna envolvida em `ResponseEntity.ok()` |
+
+> [!NOTE]
+> O nome do método `findAll` sugere uma coleção, mas a implementação atual retorna um único objeto `User`, não uma `List<User>`. Essa discrepância deve ser resolvida quando uma implementação baseada em repositório for introduzida.
+
+---
+
+### ⚙️ Configuração da Aplicação
+
+| Arquivo | Conteúdo | Propósito |
+|------|---------|---------|
+| `application.properties` | `spring.application.name=course` | Nomeia o contexto da aplicação Spring; sem datasource, sem override de porta, sem profile |
+| `build.gradle` | `implementation 'org.springframework.boot:spring-boot-starter-web'` | Única dependência necessária para rodar o endpoint REST deste checkpoint |
+| `settings.gradle` | `rootProject.name = 'course'` | Nomeia o projeto raiz do Gradle |
+
+---
+
+</details>
+
+## 💼 Regras de Negócio
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+### 🧍 Regras de Identidade do Usuário
+
+| # | Regra | Aplicação |
+|---|------|-------------|
+| RN-01 | Um `User` é identificado unicamente pelo seu campo `id` | `equals()`/`hashCode()` usam apenas `id`, ignorando name/email/phone/password |
+| RN-02 | Duas instâncias de `User` com o mesmo `id` (incluindo ambos `null`) são consideradas iguais | Semântica de `Objects.equals(id, other.id)` |
+| RN-03 | Um `User` pode ser construído com todos os campos não definidos via construtor sem argumentos | `public User() {}` |
+
+### 🌐 Regras de Resposta da API
+
+| # | Regra | Aplicação |
+|---|------|-------------|
+| RN-04 | `GET /users` sempre retorna HTTP 200 com um corpo | `ResponseEntity.ok().body(u)`, nenhuma ramificação condicional existe |
+| RN-05 | O usuário retornado é atualmente um registro fixo e hardcoded | Literal `new User(1L, "Maria", "maria@gmail.com", "999999", "12345")` em `findAll()` |
+| RN-06 | O corpo da resposta é serializado automaticamente para JSON | Conversor de mensagens Jackson padrão de `spring-boot-starter-web` |
+
+---
+
+</details>
+
+## ✅ Requisitos Funcionais
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+| ID | Requisito | Prioridade | Status |
+|----|-------------|----------|--------|
+| **RF-01** | O sistema deve iniciar uma aplicação Spring Boot via `CourseApplication.main` | 🔴 Alta | ✅ Implementado |
+| **RF-02** | O sistema deve expor um endpoint HTTP `GET /users` | 🔴 Alta | ✅ Implementado |
+| **RF-03** | O endpoint deve retornar um objeto `User` serializado em JSON | 🔴 Alta | ✅ Implementado |
+| **RF-04** | O endpoint deve responder com HTTP 200 em caso de sucesso | 🟡 Média | ✅ Implementado |
+| **RF-05** | O tipo de domínio `User` deve expor `id`, `name`, `email`, `phone`, `password` | 🔴 Alta | ✅ Implementado |
+| **RF-06** | Instâncias de `User` devem suportar comparação de valor via `equals`/`hashCode` em `id` | 🟡 Média | ✅ Implementado |
+| **RF-07** | A aplicação deve carregar seu contexto Spring com sucesso na inicialização | 🔴 Alta | ✅ Implementado |
+| **RF-08** | O endpoint deve retornar uma coleção de usuários, não um único registro fixo | 🔴 Alta | ⬜ Planejado |
+| **RF-09** | O sistema deve persistir registros `User` em um banco de dados relacional | 🔴 Alta | ⬜ Planejado |
+| **RF-10** | O sistema deve expor entidades JPA anotadas com `@Entity` | 🔴 Alta | ⬜ Planejado |
+| **RF-11** | O sistema deve fornecer um `JpaRepository`/`CrudRepository` para `User` | 🔴 Alta | ⬜ Planejado |
+| **RF-12** | O sistema deve suportar `GET /users/{id}` para um único registro | 🟡 Média | ⬜ Planejado |
+| **RF-13** | O sistema deve suportar `POST /users` para criar um registro | 🟡 Média | ⬜ Planejado |
+| **RF-14** | O sistema deve suportar `PUT /users/{id}` para atualizar um registro | 🟡 Média | ⬜ Planejado |
+| **RF-15** | O sistema deve suportar `DELETE /users/{id}` para remover um registro | 🟡 Média | ⬜ Planejado |
+| **RF-16** | O sistema deve validar dados de usuário recebidos (ex.: formato de e-mail) | 🟡 Média | ⬜ Planejado |
+| **RF-17** | O sistema deve popular dados iniciais via `data.sql`/`import.sql` na inicialização | 🟢 Baixa | ⬜ Planejado |
+| **RF-18** | O sistema deve externalizar porta do servidor e datasource via profiles | 🟢 Baixa | ⬜ Planejado |
+
+---
+
+</details>
+
+## ⚡ Requisitos Não Funcionais
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+| ID | Categoria | Requisito | Alvo |
+|----|----------|-------------|--------|
+| **RNF-01** | ⚡ Performance | Tempo de inicialização da aplicação em hardware de desenvolvedor | Tipicamente alguns segundos para este classpath mínimo |
+| **RNF-02** | 📦 Footprint | Contagem de classes compiladas | 4 arquivos-fonte Java, sem boilerplate gerado |
+| **RNF-03** | 🧱 Manutenibilidade | Classes de responsabilidade única (bootstrap / domínio / web) | Pacote dividido em `entities` e `resources` |
+| **RNF-04** | 🔧 Reprodutibilidade de Build | Builds idênticos entre máquinas | Gradle Wrapper fixa a versão exata do Gradle |
+| **RNF-05** | 🧪 Testabilidade | O contexto da aplicação deve carregar sem erro | `CourseApplicationTests.contextLoads()` |
+| **RNF-06** | 📐 Portabilidade | Nenhum caminho específico de SO ou dependência nativa | Projeto Gradle/JVM puro |
+| **RNF-07** | 🌍 Internacionalização | Nenhuma lógica específica de localidade presente | Não aplicável neste checkpoint |
+| **RNF-08** | 🔐 Privacidade | Nenhum segredo commitado no repositório | `.gitignore` exclui artefatos de IDE/build; nenhum `.env` necessário hoje |
+| **RNF-09** | 📖 Documentação | Todo endpoint implementado é documentado neste README | `GET /users` totalmente descrito em [Módulos do Sistema](#-userresource--controlador-rest) |
+| **RNF-10** | 🧩 Extensibilidade | Pontos de inserção claros para futuras camadas JPA/repositório | Camadas de domínio e web já separadas por pacote |
+
+---
+
+</details>
+
+## 🗄️ Modelo de Dados
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+Não há banco de dados nem mapeamento JPA neste checkpoint. O "modelo de dados" aqui é a **forma em memória** do POJO `User` e do único registro hardcoded que o controlador retorna atualmente.
+
+### Diagrama Entidade-Relacionamento
+
+```mermaid
+erDiagram
+    USER {
+        Long id "atribuído manualmente, ex. 1L"
+        string name "ex. Maria"
+        string email "ex. maria@gmail.com, sem validação"
+        string phone "ex. 999999, texto livre"
+        string password "texto puro, sem hashing"
+    }
+    HTTP_RESPONSE ||--|| USER : "envolve exatamente uma instância de"
+    HTTP_RESPONSE {
+        int status "200 OK, fixo via ResponseEntity.ok()"
+        string contentType "application/json"
+    }
+```
+
+> [!NOTE]
+> Este diagrama intencionalmente mostra uma única entidade `USER`, sem relacionamentos, sem tabela e sem contexto de persistência, porque nenhum deles existe ainda. Um checkpoint futuro deste workshop adicionaria `@Entity`, `@Id`, `@GeneratedValue` e provavelmente um conjunto de tabelas `Order`/`OrderItem`, consistente com o material típico de curso "Spring Boot 3 + JPA" — mas esse código não está presente neste repositório hoje.
+
+### Especificação do Registro em Memória
+
+| Campo | Tipo Java | Restrição atual |
+|-------|-----------|---------------------|
+| `id` | `Long` | Nenhuma aplicada; fornecido pelo chamador |
+| `name` | `String` | Nenhuma aplicada |
+| `email` | `String` | Nenhuma aplicada (sem `@Email`, sem checagem de unicidade) |
+| `phone` | `String` | Nenhuma aplicada |
+| `password` | `String` | Nenhuma aplicada; armazenado e serializado como texto puro |
+
+---
+
+</details>
+
+## 🔄 Fluxos do Sistema
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+### Fluxo de Inicialização da Aplicação
+
+```mermaid
+flowchart TD
+    START([java -jar / gradlew bootRun]) --> MAIN[CourseApplication.main]
+    MAIN --> CTX[SpringApplication.run]
+    CTX --> SCAN[Component scan: com.course.course.*]
+    SCAN --> AUTO[Auto-configura Tomcat embarcado + Jackson]
+    AUTO --> READY([Aplicação pronta na porta padrão 8080])
+
+    style START fill:#1565C0,color:#fff
+    style READY fill:#2E7D32,color:#fff
+```
+
+### Fluxo da Requisição GET /users
 
 ```mermaid
 sequenceDiagram
-    actor Cliente
-    participant Resource as UserResource
-    participant Repo as UserRepository
-    participant DB as Banco H2
+    autonumber
+    participant C as 👤 Cliente HTTP
+    participant T as 🌐 Tomcat Embarcado
+    participant R as 🎯 UserResource
+    participant U as 🧍 User (POJO)
 
-    Cliente->>Resource: GET /users
-    Resource->>Repo: findAll()
-    Repo->>DB: SELECT * FROM tb_user
-    DB-->>Repo: result set
-    Repo-->>Resource: List<User>
-    Resource-->>Cliente: 200 OK (JSON)
+    C->>T: GET /users
+    T->>R: despacha para findAll()
+    R->>U: new User(1L, "Maria", "maria@gmail.com", "999999", "12345")
+    U-->>R: instância construída
+    R->>R: ResponseEntity.ok().body(u)
+    R-->>T: 200 OK + corpo JSON
+    T-->>C: HTTP/1.1 200 OK\n{"id":1,"name":"Maria",...}
 ```
 
-</details>
-
-<details>
-<summary><strong>💬 5.4 Diagrama de Comunicação (Colaboração)</strong></summary>
-
-```mermaid
-graph TD
-    A[Cliente] -- "1: GET /users" --> B[UserResource]
-    B -- "2: findAll()" --> C[UserRepository]
-    C -- "3: SELECT query" --> D[(Banco H2)]
-    D -- "4: linhas" --> C
-    C -- "5: List User" --> B
-    B -- "6: 200 OK JSON" --> A
-```
-
-</details>
-
-<details>
-<summary><strong>🔄 5.5 Diagrama de Atividades — Cadastrar Usuário</strong></summary>
-
-```mermaid
-flowchart TD
-    Start([Início]) --> Input[Recebe payload POST /users]
-    Input --> Validate{Campos obrigatórios válidos?}
-    Validate -- Não --> Error[Retorna 400 Bad Request]
-    Error --> End([Fim])
-    Validate -- Sim --> CheckEmail{Email já existe?}
-    CheckEmail -- Sim --> Conflict[Retorna 409 Conflict]
-    Conflict --> End
-    CheckEmail -- Não --> Save[Persiste User via Repository]
-    Save --> Created[Retorna 201 Created]
-    Created --> End
-```
-
-</details>
-
-<details>
-<summary><strong>🟢 5.6 Diagrama de Máquina de Estados — Ciclo de Vida do Usuário</strong></summary>
+### Fluxo de Execução de Testes
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Criado
-    Criado --> Ativo : persistido com sucesso
-    Ativo --> Atualizado : PUT /users/id
-    Atualizado --> Ativo
-    Ativo --> Excluido : DELETE /users/id
-    Excluido --> [*]
+    [*] --> ContextLoading: gradlew test
+    ContextLoading --> ContextLoaded: @SpringBootTest inicializa ApplicationContext
+    ContextLoaded --> TestPassed: contextLoads() retorna sem exceção
+    ContextLoaded --> TestFailed: erro de wiring de bean ou configuração
+    TestPassed --> [*]
+    TestFailed --> [*]
 ```
-
-</details>
-
-<details>
-<summary><strong>📦 5.7 Diagrama de Componentes</strong></summary>
-
-```mermaid
-graph TB
-    subgraph "Camada Web"
-        UR[UserResource\n REST Controller]
-    end
-    subgraph "Camada de Persistência"
-        REPO[UserRepository\n Spring Data JPA]
-    end
-    subgraph "Camada de Domínio"
-        U[User\n Entity]
-    end
-    subgraph "Banco de Dados"
-        H2[(H2 - tb_user)]
-    end
-
-    UR --> REPO
-    UR --> U
-    REPO --> U
-    REPO --> H2
-```
-
-</details>
-
-<details>
-<summary><strong>🖥️ 5.8 Diagrama de Implantação (Deployment)</strong></summary>
-
-```mermaid
-graph TB
-    subgraph "Máquina Hospedeira"
-        subgraph "JVM :: Tomcat Embutido (porta 8080)"
-            APP[course.jar\nAplicação Spring Boot]
-        end
-        subgraph "Banco em Memória"
-            H2DB[(Banco H2\njdbc:h2:mem:testdb)]
-        end
-    end
-    Browser[Navegador / Postman / Frontend] -- HTTP/JSON :8080 --> APP
-    APP -- JDBC --> H2DB
-```
-
-</details>
-
-<details>
-<summary><strong>📂 5.9 Diagrama de Pacotes</strong></summary>
-
-```mermaid
-graph TB
-    subgraph com.course.course
-        Entities[entities]
-        Resources[resources]
-        Repositories[repositories]
-        App[CourseApplication]
-    end
-
-    Resources --> Repositories
-    Resources --> Entities
-    Repositories --> Entities
-    App --> Resources
-```
-
-</details>
-
-<details>
-<summary><strong>🧬 5.10 Diagrama de Estrutura Composta — UserResource</strong></summary>
-
-```mermaid
-graph TB
-    subgraph UserResource["UserResource (Estrutura Interna)"]
-        direction TB
-        P1["/users — porta GET"]
-        P2["/users/{id} — porta GET"]
-        P3["/users — porta POST"]
-        P4["/users/{id} — porta PUT"]
-        P5["/users/{id} — porta DELETE"]
-    end
-    P1 --> RepoPort[("porta UserRepository")]
-    P2 --> RepoPort
-    P3 --> RepoPort
-    P4 --> RepoPort
-    P5 --> RepoPort
-```
-
-</details>
-
-<details>
-<summary><strong>🌀 5.11 Diagrama de Visão Geral de Interação</strong></summary>
-
-```mermaid
-flowchart TD
-    A[Requisição do Cliente Recebida] --> B{Método HTTP + Caminho}
-    B -- GET /users --> SD1[[Sequência: Listar Usuários]]
-    B -- GET /users/{id} --> SD2[[Sequência: Buscar por Id]]
-    B -- POST /users --> SD3[[Sequência: Cadastrar Usuário]]
-    B -- PUT /users/{id} --> SD4[[Sequência: Atualizar Usuário]]
-    B -- DELETE /users/{id} --> SD5[[Sequência: Excluir Usuário]]
-    SD1 --> R[Resposta Enviada ao Cliente]
-    SD2 --> R
-    SD3 --> R
-    SD4 --> R
-    SD5 --> R
-```
-
-</details>
-
-<details>
-<summary><strong>⏱️ 5.12 Diagrama de Tempo (Timing) — Ciclo de Vida da Requisição</strong></summary>
-
-| Tempo → | t0 | t1 | t2 | t3 | t4 |
-|:-------|:--:|:--:|:--:|:--:|:--:|
-| **Cliente** | `REQUISIÇÃO enviada` | ocioso | ocioso | ocioso | `RESPOSTA recebida` |
-| **UserResource** | ocioso | `RECEBIDO` | `PROCESSANDO` | `RETORNANDO` | ocioso |
-| **UserRepository** | ocioso | ocioso | `CONSULTA` | `RESULTADO` | ocioso |
-| **Banco H2** | ocioso | ocioso | `EXECUTA SELECT` | ocioso | ocioso |
-
-</details>
 
 ---
 
-## 6. Modelo de Dados e Dicionário de Dados
-
-<details>
-<summary><strong>🗄️ 6.1 Diagrama Entidade-Relacionamento (DER)</strong></summary>
-
-```mermaid
-erDiagram
-    TB_USER {
-        BIGINT id PK
-        VARCHAR name
-        VARCHAR email
-        VARCHAR phone
-        VARCHAR password
-    }
-```
-
 </details>
 
-<details>
-<summary><strong>🧠 6.2 Modelo Conceitual</strong></summary>
-
-> No nível conceitual, o domínio gira em torno de uma única entidade, **User**, representando
-> qualquer pessoa que interage com o sistema. Iterações futuras podem relacionar `User` com
-> as entidades `Order` (Pedido) e `Role` (Perfil).
-
-```mermaid
-erDiagram
-    USER ||--o{ ORDER : "realiza (futuro)"
-    USER }o--o{ ROLE : "possui (futuro)"
-```
-
-</details>
+## 🔐 Segurança
 
 <details>
-<summary><strong>🔎 6.3 Modelo Lógico</strong></summary>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
 
-| Entidade | Atributo | Tipo | Chave |
-|:-------|:----------|:-----|:----|
-| User | id | Inteiro | PK |
-| User | name | Texto | — |
-| User | email | Texto | Único |
-| User | phone | Texto | — |
-| User | password | Texto | — |
+### Controles Implementados
 
-</details>
+| Controle | Implementação | Efeito |
+|---------|---------------|--------|
+| 🔒 **Nenhum segredo no código-fonte** | Nenhuma chave de API, credencial de BD ou token em `application.properties` ou em qualquer lugar | Nada sensível a vazar deste checkpoint |
+| 🧾 **`.gitignore` presente** | Exclui saída de build e metadados de IDE | Mantém artefatos gerados fora do versionamento |
+| 📦 **Superfície mínima de dependências** | Apenas `spring-boot-starter-web` e `spring-boot-starter-test` | Superfície de ataque pequena nesta etapa |
 
-<details>
-<summary><strong>⚙️ 6.4 Modelo Físico</strong></summary>
+### Limitações de Segurança Conhecidas
 
-```sql
-CREATE TABLE tb_user (
-    id       BIGINT AUTO_INCREMENT PRIMARY KEY,
-    name     VARCHAR(100) NOT NULL,
-    email    VARCHAR(100) NOT NULL UNIQUE,
-    phone    VARCHAR(20),
-    password VARCHAR(100) NOT NULL
-);
-```
+> [!WARNING]
+> Este checkpoint não possui dependência do Spring Security, nem autenticação, nem hashing de senha. Nunca deve ser exposto em rede pública como está.
 
-</details>
-
-<details>
-<summary><strong>📚 6.5 Dicionário de Dados</strong></summary>
-
-| Tabela | Coluna | Tipo | Nulo? | Descrição |
-|:------|:-------|:-----|:-----:|:------------|
-| `tb_user` | `id` | `BIGINT` | Não | Chave primária substituta, auto-incremento |
-| `tb_user` | `name` | `VARCHAR(100)` | Não | Nome completo do usuário |
-| `tb_user` | `email` | `VARCHAR(100)` | Não | Endereço de e-mail único, candidato a login |
-| `tb_user` | `phone` | `VARCHAR(20)` | Sim | Número de telefone de contato |
-| `tb_user` | `password` | `VARCHAR(100)` | Não | Senha do usuário (texto puro hoje, hash no futuro) |
-
-</details>
+| Limitação | Risco | Caminho de mitigação |
+|------------|------|-----------------|
+| 🔓 **Sem autenticação ou autorização** | `GET /users` é acessível por qualquer um que alcance a porta | Adicionar `spring-boot-starter-security` uma vez que um modelo de autenticação seja projetado |
+| 🔑 **Senha armazenada e retornada em texto puro** | O campo `password` é serializado literalmente na resposta JSON | Nunca retornar campos de senha; introduzir um DTO que exclua campos sensíveis |
+| 🚫 **Sem validação de entrada** | Futuros endpoints de escrita (`POST`/`PUT`) aceitariam dados não validados | Adicionar Bean Validation (`spring-boot-starter-validation`) com `@NotBlank`, `@Email` |
+| 🌐 **Sem configuração de CORS** | Qualquer origem poderia chamar a API uma vez implantada | Configurar `CorsRegistry` explicitamente antes de expor a API a um cliente de navegador |
+| 🧯 **Sem limitação de taxa ou throttling** | Um único endpoint poderia ser chamado em frequência ilimitada | Adicionar uma camada de gateway/filtro se a API se tornar pública |
+| 🗄️ **Sem banco de dados, logo sem superfície de SQL injection hoje** | N/A neste checkpoint | Uma vez que JPA/JDBC seja introduzido, usar consultas parametrizadas (métodos de `JpaRepository` já fazem isso por padrão) |
 
 ---
 
-## 7. Diagrama de Fluxo de Dados (DFD)
-
-<details>
-<summary><strong>🔀 7.1 DFD Nível 0 (Contexto)</strong></summary>
-
-```mermaid
-flowchart LR
-    Cliente(["Entidade Externa:\nCliente"])
-    P1["1.0\nGerenciar Usuários"]
-    DS1[("D1: tb_user")]
-
-    Cliente -- "dados/requisições do usuário" --> P1
-    P1 -- "dados/respostas do usuário" --> Cliente
-    P1 <-- "leitura/escrita" --> DS1
-```
-
 </details>
 
-<details>
-<summary><strong>🔀 7.2 DFD Nível 1 (Detalhado)</strong></summary>
-
-```mermaid
-flowchart TD
-    Cliente(["Cliente"])
-    P1["1.1 Listar Usuários"]
-    P2["1.2 Buscar Usuário por Id"]
-    P3["1.3 Cadastrar Usuário"]
-    P4["1.4 Atualizar Usuário"]
-    P5["1.5 Excluir Usuário"]
-    DS1[("D1: tb_user")]
-
-    Cliente --> P1 --> DS1
-    Cliente --> P2 --> DS1
-    Cliente --> P3 --> DS1
-    Cliente --> P4 --> DS1
-    Cliente --> P5 --> DS1
-    DS1 --> P1
-    DS1 --> P2
-```
-
-</details>
+## 🚀 Instalação & Execução
 
 <details>
-<summary><strong>🧵 7.3 Diagrama de Linhagem de Dados (Data Lineage)</strong></summary>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
 
-```mermaid
-flowchart LR
-    A["Requisição do Cliente\n(Payload JSON)"] --> B["UserResource\n(Controller)"]
-    B --> C["UserRepository\n(Spring Data JPA)"]
-    C --> D["User Entity\n(Objeto Java)"]
-    D --> E[("tb_user\nTabela H2")]
-    E --> D --> C --> B --> F["Resposta HTTP\n(JSON)"]
-```
-
-</details>
-
----
-
-## 8. Diagrama de Arquitetura e Fluxograma
-
-<details>
-<summary><strong>🏗️ 8.1 Arquitetura em Camadas</strong></summary>
-
-```mermaid
-graph TB
-    Cliente["Cliente / Navegador / Postman"] -->|"HTTP + JSON"| Controller["Camada de Controle\nUserResource"]
-    Controller --> Service["Camada de Serviço\n(planejado)"]
-    Service --> Repository["Camada de Repositório\nUserRepository"]
-    Repository --> DB[("Banco H2\ntb_user")]
-```
-
-</details>
-
-<details>
-<summary><strong>🔁 8.2 Fluxograma da Aplicação — Tratamento de Requisições</strong></summary>
-
-```mermaid
-flowchart TD
-    A([Aplicação Inicia]) --> B[Tomcat embutido inicia na porta :8080]
-    B --> C[Contexto Spring carrega os beans]
-    C --> D{Requisição HTTP Recebida}
-    D --> E[UserResource mapeia a rota]
-    E --> F[UserRepository executa a consulta]
-    F --> G[(Banco H2)]
-    G --> F
-    F --> E
-    E --> H[Serializa a resposta em JSON]
-    H --> I([Resposta enviada ao cliente])
-```
-
-</details>
-
----
-
-## 9. Persona e Mapa de Jornada do Usuário
-
-<details>
-<summary><strong>🧑‍💼 9.1 Persona</strong></summary>
-
-| Atributo | Descrição |
-|:----------|:-------------|
-| **Nome** | Maria Brown |
-| **Função** | Desenvolvedora Backend / Consumidora da API |
-| **Idade** | 29 |
-| **Objetivos** | Testar rapidamente as operações CRUD do módulo de Usuário via cliente REST. |
-| **Frustrações** | Falta de documentação da API; mensagens de erro pouco claras. |
-| **Proficiência Técnica** | Alta — confortável com Postman, JSON e códigos de status HTTP. |
-| **Necessidades** | Endpoints previsíveis, estrutura JSON consistente, códigos de status claros. |
-
-</details>
-
-<details>
-<summary><strong>🗺️ 9.2 Mapa de Jornada do Usuário</strong></summary>
-
-```mermaid
-journey
-    title Jornada de Cadastro e Gerenciamento de Usuários
-    section Descoberta
-      Lê o README do projeto: 4: Maria
-      Clona o repositório: 5: Maria
-    section Configuração
-      Executa a aplicação localmente: 4: Maria
-      Abre o console H2 para inspecionar o banco: 3: Maria
-    section Uso
-      Envia GET /users: 5: Maria
-      Envia POST /users para criar um registro: 4: Maria
-      Envia PUT /users/{id} para atualizar: 4: Maria
-      Envia DELETE /users/{id}: 5: Maria
-```
-
-</details>
-
----
-
-## 10. Wireframes e Mockups
-
-<details>
-<summary><strong>🎨 10.1 Tela de Listagem de Usuários (Wireframe)</strong></summary>
-
-```
-┌──────────────────────────────────────────────┐
-│  Usuários                               [ + ] │
-├──────────────────────────────────────────────┤
-│  ID │ Nome          │ Email          │ Fone   │
-├─────┼───────────────┼────────────────┼────────┤
-│  1  │ Maria Brown   │ maria@mail.com │ 98888  │
-│  2  │ Alex Green    │ alex@mail.com  │ 97777  │
-├──────────────────────────────────────────────┤
-│              [Editar]   [Excluir]             │
-└──────────────────────────────────────────────┘
-```
-
-</details>
-
-<details>
-<summary><strong>📝 10.2 Formulário de Usuário (Criar / Editar) — Mockup</strong></summary>
-
-```
-┌──────────────────────────────────────────────┐
-│  Novo Usuário                                 │
-├──────────────────────────────────────────────┤
-│  Nome     [____________________________]     │
-│  Email    [____________________________]     │
-│  Telefone [____________________________]     │
-│  Senha    [____________________________]     │
-│                                                │
-│              [ Cancelar ]   [ Salvar ]        │
-└──────────────────────────────────────────────┘
-```
-
-</details>
-
----
-
-## 🚀 Instalação e Execução
-
-### ✅ Pré-requisitos
-
-| Requisito | Detalhe |
-|:------------|:--------|
-| **Java (JDK)** | Versão **17 ou superior** |
-| **Ferramenta de Build** | Gradle Wrapper (`gradlew`) incluído — sem necessidade de instalação global |
-| **IDE** | IntelliJ IDEA, Eclipse ou VS Code (recomendado) |
-
-### 🔧 Passos
+### Pré-requisitos
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/VictorHJesusSantiago/workshop-springboot3-jpa.git
-cd workshop-springboot3-jpa
+# Java Development Kit 17 ou mais recente
+java -version        # espera-se 17+
 
-# 2. Execute a aplicação
-# Linux / macOS
-./gradlew bootRun
-
-# Windows
-.\gradlew.bat bootRun
+# Nenhuma instalação local do Gradle é necessária — o wrapper está commitado.
 ```
 
-### 🛰️ Endpoints
+### Build
 
-| Serviço | URL |
-|:--------|:----|
-| 👤 API de Usuários | `http://localhost:8080/users` |
-| 🖥️ Console H2 | `http://localhost:8080/h2-console` |
+```bash
+# Compilar e empacotar a aplicação
+./gradlew build
+# Saída: build/libs/course-0.0.1-SNAPSHOT.jar
 
-**Credenciais do Console H2:**
+# Compilar apenas, pulando os testes
+./gradlew build -x test
 
-| Campo | Valor |
-|:------|:------|
-| JDBC URL | `jdbc:h2:mem:testdb` |
-| Usuário | `sa` |
-| Senha | *(deixe em branco)* |
+# Limpar todos os artefatos de build
+./gradlew clean
+```
+
+### Execução
+
+```bash
+# Executar diretamente via Gradle wrapper (Tomcat embarcado na porta 8080)
+./gradlew bootRun
+
+# Ou executar o jar empacotado
+java -jar build/libs/course-0.0.1-SNAPSHOT.jar
+
+# Exercitar o único endpoint
+curl http://localhost:8080/users
+# {"id":1,"name":"Maria","email":"maria@gmail.com","phone":"999999","password":"12345"}
+```
+
+### Alvos Gradle
+
+| Alvo | Propósito |
+|--------|---------|
+| `./gradlew tasks` | Lista todas as tarefas disponíveis |
+| `./gradlew build` | Compila, testa e empacota o jar |
+| `./gradlew bootRun` | Executa a aplicação com um servidor embarcado |
+| `./gradlew test` | Executa a suíte de testes JUnit 5 |
+| `./gradlew clean` | Apaga `build/` |
+
+### Configuração de Build
+
+| Configuração | Valor | Declarado em |
+|---------|-------|-------------|
+| `group` | `com.course` | `build.gradle` |
+| `version` | `0.0.1-SNAPSHOT` | `build.gradle` |
+| `sourceCompatibility` | `17` | `build.gradle` |
+| Plugin Spring Boot | `3.2.4` | `build.gradle` |
+| Plugin de gerenciamento de dependências | `1.1.4` | `build.gradle` |
+| `spring.application.name` | `course` | `application.properties` |
+| Nome do projeto raiz | `course` | `settings.gradle` |
 
 ---
 
-## 👨‍💻 Autor
+</details>
+
+## 🧪 Testes Automatizados
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+### Arquitetura de Testes
+
+```mermaid
+flowchart TB
+    subgraph TEST["🧪 src/test/java/com/course/course"]
+        T1["CourseApplicationTests.java\n─────────────\n@SpringBootTest\ncontextLoads()\nSem asserções além do bootstrap de contexto"]
+    end
+    subgraph RUNNER["⚙️ Execução"]
+        R1["JUnit 5 (Jupiter)"]
+        R2["Spring Test Context Framework"]
+    end
+
+    T1 --> R1 --> R2
+
+    style TEST fill:#1e3a5f,color:#fff
+    style RUNNER fill:#3a2a1a,color:#fff
+```
+
+| Arquivo de teste | Localização | O que verifica |
+|-----------|----------|-------------------|
+| `CourseApplicationTests.java` | `src/test/java/com/course/course/` | O `ApplicationContext` Spring completo inicializa sem lançar exceção — um teste de fumaça, não um teste de comportamento |
+
+Atualmente **não há testes de controlador** (ex.: `MockMvc` contra `GET /users`) e **não há testes unitários** para `User.equals()`/`hashCode()`.
+
+### Executando os Testes
+
+```bash
+# Executar a suíte completa de testes
+./gradlew test
+
+# Relatório HTML
+# build/reports/tests/test/index.html
+```
+
+### Checklist de Aceitação Manual
+
+| # | Cenário | Resultado esperado |
+|---|----------|-----------------|
+| 1 | Executar `./gradlew bootRun` | Aplicação inicia, Tomcat embarcado escuta na porta 8080 |
+| 2 | `curl http://localhost:8080/users` | Retorna HTTP 200 com o payload JSON fixo da Maria |
+| 3 | `curl -i http://localhost:8080/users` (headers) | `Content-Type: application/json` |
+| 4 | `curl http://localhost:8080/users/1` | Retorna HTTP 404 — nenhum mapeamento de path-variable existe ainda |
+| 5 | `curl -X POST http://localhost:8080/users` | Retorna HTTP 405 Method Not Allowed — nenhum `@PostMapping` existe |
+| 6 | Executar `./gradlew test` | `contextLoads()` passa, confirmando ausência de erros de wiring de bean |
+| 7 | Parar e reiniciar a aplicação | Os dados são reiniciados a cada execução, confirmando que não há persistência |
+
+---
+
+</details>
+
+## 📊 Métricas & Monitoramento
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+### Métricas de Código
+
+| Métrica | Valor |
+|--------|-------|
+| Arquivos-fonte Java (main) | 3 (`CourseApplication`, `User`, `UserResource`) |
+| Arquivos-fonte Java (test) | 1 (`CourseApplicationTests`) |
+| Endpoints REST | 1 (`GET /users`) |
+| Classes de domínio | 1 (`User`, POJO simples) |
+| Dependências declaradas | 1 de runtime (`spring-boot-starter-web`) + 1 de teste (`spring-boot-starter-test`) |
+| Arquivos de configuração | 1 (`application.properties`, chave única) |
+| Classes de camada de persistência | 0 |
+
+### Sinais de Runtime
+
+| Sinal | Fonte | Onde observar |
+|--------|--------|------------------|
+| Sucesso na inicialização | Banner do Spring Boot + linha de log "Started CourseApplication" | Console / saída do `bootRun` |
+| Tratamento de requisições | Logs do `DispatcherServlet` do Spring MVC | Console, em nível de log `DEBUG` |
+| Falha no carregamento do contexto | Exceção de criação de bean na inicialização | Stack trace no console |
+
+### Comandos de Diagnóstico Úteis
+
+```bash
+# Confirmar que a aplicação está escutando
+curl -i http://localhost:8080/users
+
+# Inspecionar o manifest do jar empacotado
+unzip -p build/libs/course-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF
+
+# Listar dependências declaradas efetivamente resolvidas
+./gradlew dependencies --configuration runtimeClasspath
+```
+
+### Códigos de Resposta Padronizados
+
+| Código | Significado | Quando observado |
+|------|---------|----------------|
+| `200 OK` | `GET /users` teve sucesso | Sempre, para o único endpoint implementado |
+| `404 Not Found` | O caminho não corresponde a nenhum `@RequestMapping` | Qualquer outro caminho, ex. `/users/1` |
+| `405 Method Not Allowed` | Verbo não suportado em `/users` | `POST`, `PUT`, `DELETE` em `/users` |
+| `500 Internal Server Error` | Exceção não tratada | Ocorreria se a lógica do controlador fosse estendida sem tratamento de erro |
+
+---
+
+</details>
+
+## ⚠️ Limitações Conhecidas
+
+<details>
+<summary>▶️ <strong>Clique para expandir / recolher esta seção</strong></summary>
+
+> [!IMPORTANT]
+> Este repositório captura um workshop de Spring Boot 3 em seu checkpoint mais inicial, antes de JPA, Spring Data ou banco de dados serem introduzidos, apesar do nome "jpa" no repositório. A documentação abaixo reflete o código exatamente como ele existe hoje.
+
+| Categoria | Problema | Status |
+|----------|-------|--------|
+| 🗄️ **Sem persistência** | Nenhuma `@Entity`, `JpaRepository`, driver de banco de dados ou configuração de datasource existe | ⚠️ Aberto — próximo passo esperado do curso |
+| 🔢 **`findAll()` retorna um objeto, não uma lista** | O nome do método sugere uma coleção, mas o tipo de retorno é `ResponseEntity<User>` | ⚠️ Aberto |
+| 🔐 **Senha exposta na resposta da API** | `password` é serializado em JSON como texto puro | ⚠️ Aberto |
+| 🚫 **Sem validação de entrada** | Nenhuma dependência ou anotação de Bean Validation em `User` | ⚠️ Aberto |
+| 🧪 **Cobertura de testes mínima** | Apenas um teste de fumaça de carregamento de contexto existe; nenhum teste de controlador ou unitário | ⚠️ Aberto |
+| 🌐 **Sem CRUD além de leitura** | Nenhum mapeamento `POST`/`PUT`/`DELETE` existe | ⬜ Planejado — roteiro do curso |
+| 🔓 **Sem Spring Security** | Nenhuma dependência de autenticação/autorização declarada | ➕ Intencional nesta etapa — ainda não coberto no workshop |
+| 📄 **Único registro fixo** | O endpoint sempre retorna o mesmo usuário "Maria", independentemente da entrada | ➕ Intencional — este é o checkpoint pré-persistência |
+| 📚 **README anterior descrevia um estado mais avançado (JPA)** | Documentação anterior descrevia entidades/repositórios não presentes neste commit | ✅ Corrigido — este README agora reflete apenas o código que existe |
+
+> [!TIP]
+> O próximo passo de maior valor para este checkpoint do workshop é adicionar `spring-boot-starter-data-jpa` mais uma dependência H2 embarcado (ou Postgres), anotar `User` com `@Entity`/`@Id`/`@GeneratedValue`, e substituir o corpo hardcoded de `findAll()` por uma chamada `UserRepository.findAll()`, exatamente a progressão para a qual este curso está caminhando.
+
+</details>
+
+---
 
 <div align="center">
 
-**Victor Henrique de Jesus Santiago**
-Full Stack Developer
+---
 
-[![Email](https://img.shields.io/badge/Email-victorhenriquedejesussantiago%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:victorhenriquedejesussantiago@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Perfil-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/victor-henrique-de-jesus-santiago/)
-[![GitHub](https://img.shields.io/badge/GitHub-VictorHJesusSantiago-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/VictorHJesusSantiago)
+### 🌱 workshop-springboot3-jpa
+
+*Um endpoint, um POJO, e o caminho até o JPA ainda pela frente*
+
+[![Spring Boot](https://img.shields.io/badge/Feito%20com-Spring%20Boot%203-6DB33F?style=flat-square&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Java](https://img.shields.io/badge/Escrito%20em-Java%2017-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Gradle](https://img.shields.io/badge/Compilado%20com-Gradle-02303A?style=flat-square&logo=gradle&logoColor=white)](https://gradle.org/)
+[![Checkpoint](https://img.shields.io/badge/Estágio-Pré--Persistência-FCC624?style=flat-square)]()
+
+<br/>
+
+```
+"Todo repositório começa com um registro hardcoded —
+ o banco de dados vem depois, a intenção vem primeiro."
+```
 
 </div>
