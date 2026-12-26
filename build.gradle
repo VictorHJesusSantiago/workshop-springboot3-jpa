@@ -7,6 +7,9 @@ plugins {
 group = 'com.course'
 version = '0.0.1-SNAPSHOT'
 
+// Use the patched Tomcat 10.1 line while keeping the Spring Boot 3 workshop checkpoint.
+ext['tomcat.version'] = '10.1.62'
+
 java {
 	sourceCompatibility = '17'
 }
