@@ -110,7 +110,7 @@ O que existe hoje é uma aplicação Spring Boot 3 mínima e executável, que in
 |-----------|-------------|
 | 🚀 **Aplicação Inicializável** | Iniciar uma aplicação Spring Boot 3 via `CourseApplication.main` |
 | 🌐 **Exposição REST** | Expor um endpoint HTTP em `/users` retornando JSON |
-| 🧍 **Modelagem de Domínio** | Representar um usuário com campos `id`, `name`, `email`, `phone`, `password` |
+| 🧍 **Modelagem de Domínio** | Representar um usuário com campos `id`, `name`, `email`, `phone` |
 | 🧪 **Scaffolding de Testes** | Fornecer um teste de fumaça de carregamento do contexto Spring |
 | 🧱 **Reprodutibilidade de Build** | Compilar e executar de forma consistente via Gradle Wrapper |
 | 📚 **Fundação do Curso** | Servir como o commit inicial sobre o qual JPA, Spring Data e banco de dados serão adicionados em etapas posteriores do curso |
@@ -137,7 +137,7 @@ flowchart TB
     end
 
     subgraph DOMAIN["🧍  CAMADA DE DOMÍNIO"]
-        ENTITY["User.java\n─────────────────────\nid, name, email\nphone, password\nSerializable · equals/hashCode(id)"]
+        ENTITY["User.java\n─────────────────────\nid, name, email\nphone\nSerializable · equals/hashCode(id)"]
     end
 
     subgraph CONFIG["⚙️  CONFIGURAÇÃO"]
@@ -307,7 +307,7 @@ workshop-springboot3-jpa/
 │   │   ├── 📂 java/com/course/course/
 │   │   │   ├── 📄 CourseApplication.java       # Ponto de entrada @SpringBootApplication
 │   │   │   ├── 📂 entities/
-│   │   │   │   └── 📄 User.java                # POJO simples: id, name, email, phone, password
+│   │   │   │   └── 📄 User.java                # POJO simples: id, name, email, phone
 │   │   │   └── 📂 resources/
 │   │   │       └── 📄 UserResource.java        # @RestController — GET /users
 │   │   │
@@ -356,13 +356,12 @@ O único ponto de entrada da aplicação.
 | `name` | `String` | Nome completo |
 | `email` | `String` | Não validado, sem anotação `@Email` |
 | `phone` | `String` | Texto livre, sem restrição de formato |
-| `password` | `String` | Armazenado e retornado como texto puro; ver [Segurança](#-segurança) |
 
 | Contrato | Implementação |
 |----------|-----------------|
 | `Serializable` | Implementa a interface marcadora com `serialVersionUID = 1L` |
 | Construtor sem argumentos | Necessário para frameworks que instanciam via reflexão |
-| Construtor com todos os argumentos | `User(Long, String, String, String, String)` |
+| Construtor com todos os argumentos | `User(Long, String, String, String)` |
 | Getters/Setters | Acessores JavaBean padrão para cada campo |
 | `equals()` / `hashCode()` | Identidade baseada apenas em `id`, via `Objects.hash(id)` / `Objects.equals(id, other.id)` |
 
@@ -379,7 +378,7 @@ O único ponto de entrada da aplicação.
 | Método | `findAll()` |
 | Verbo HTTP | `@GetMapping` (sem sufixo de caminho → responde a `GET /users`) |
 | Tipo de retorno | `ResponseEntity<User>` |
-| Comportamento | Constrói `new User(1L, "Maria", "maria@gmail.com", "999999", "12345")` inline e a retorna envolvida em `ResponseEntity.ok()` |
+| Comportamento | Constrói `new User(1L, "Maria", "maria@example.com", "999999")` inline e a retorna envolvida em `ResponseEntity.ok()` |
 
 > [!NOTE]
 > O nome do método `findAll` sugere uma coleção, mas a implementação atual retorna um único objeto `User`, não uma `List<User>`. Essa discrepância deve ser resolvida quando uma implementação baseada em repositório for introduzida.
@@ -407,7 +406,7 @@ O único ponto de entrada da aplicação.
 
 | # | Regra | Aplicação |
 |---|------|-------------|
-| RN-01 | Um `User` é identificado unicamente pelo seu campo `id` | `equals()`/`hashCode()` usam apenas `id`, ignorando name/email/phone/password |
+| RN-01 | Um `User` é identificado unicamente pelo seu campo `id` | `equals()`/`hashCode()` usam apenas `id`, ignorando name/email/phone |
 | RN-02 | Duas instâncias de `User` com o mesmo `id` (incluindo ambos `null`) são consideradas iguais | Semântica de `Objects.equals(id, other.id)` |
 | RN-03 | Um `User` pode ser construído com todos os campos não definidos via construtor sem argumentos | `public User() {}` |
 
@@ -416,7 +415,7 @@ O único ponto de entrada da aplicação.
 | # | Regra | Aplicação |
 |---|------|-------------|
 | RN-04 | `GET /users` sempre retorna HTTP 200 com um corpo | `ResponseEntity.ok().body(u)`, nenhuma ramificação condicional existe |
-| RN-05 | O usuário retornado é atualmente um registro fixo e hardcoded | Literal `new User(1L, "Maria", "maria@gmail.com", "999999", "12345")` em `findAll()` |
+| RN-05 | O usuário retornado é atualmente um registro fixo e hardcoded | Literal `new User(1L, "Maria", "maria@example.com", "999999")` em `findAll()` |
 | RN-06 | O corpo da resposta é serializado automaticamente para JSON | Conversor de mensagens Jackson padrão de `spring-boot-starter-web` |
 
 ---
@@ -434,7 +433,7 @@ O único ponto de entrada da aplicação.
 | **RF-02** | O sistema deve expor um endpoint HTTP `GET /users` | 🔴 Alta | ✅ Implementado |
 | **RF-03** | O endpoint deve retornar um objeto `User` serializado em JSON | 🔴 Alta | ✅ Implementado |
 | **RF-04** | O endpoint deve responder com HTTP 200 em caso de sucesso | 🟡 Média | ✅ Implementado |
-| **RF-05** | O tipo de domínio `User` deve expor `id`, `name`, `email`, `phone`, `password` | 🔴 Alta | ✅ Implementado |
+| **RF-05** | O tipo de domínio `User` deve expor `id`, `name`, `email`, `phone` | 🔴 Alta | ✅ Implementado |
 | **RF-06** | Instâncias de `User` devem suportar comparação de valor via `equals`/`hashCode` em `id` | 🟡 Média | ✅ Implementado |
 | **RF-07** | A aplicação deve carregar seu contexto Spring com sucesso na inicialização | 🔴 Alta | ✅ Implementado |
 | **RF-08** | O endpoint deve retornar uma coleção de usuários, não um único registro fixo | 🔴 Alta | ⬜ Planejado |
@@ -489,9 +488,8 @@ erDiagram
     USER {
         Long id "atribuído manualmente, ex. 1L"
         string name "ex. Maria"
-        string email "ex. maria@gmail.com, sem validação"
+        string email "ex. maria@example.com, sem validação"
         string phone "ex. 999999, texto livre"
-        string password "texto puro, sem hashing"
     }
     HTTP_RESPONSE ||--|| USER : "envolve exatamente uma instância de"
     HTTP_RESPONSE {
@@ -511,7 +509,6 @@ erDiagram
 | `name` | `String` | Nenhuma aplicada |
 | `email` | `String` | Nenhuma aplicada (sem `@Email`, sem checagem de unicidade) |
 | `phone` | `String` | Nenhuma aplicada |
-| `password` | `String` | Nenhuma aplicada; armazenado e serializado como texto puro |
 
 ---
 
@@ -548,7 +545,7 @@ sequenceDiagram
 
     C->>T: GET /users
     T->>R: despacha para findAll()
-    R->>U: new User(1L, "Maria", "maria@gmail.com", "999999", "12345")
+    R->>U: new User(1L, "Maria", "maria@example.com", "999999")
     U-->>R: instância construída
     R->>R: ResponseEntity.ok().body(u)
     R-->>T: 200 OK + corpo JSON
@@ -582,17 +579,17 @@ stateDiagram-v2
 |---------|---------------|--------|
 | 🔒 **Nenhum segredo no código-fonte** | Nenhuma chave de API, credencial de BD ou token em `application.properties` ou em qualquer lugar | Nada sensível a vazar deste checkpoint |
 | 🧾 **`.gitignore` presente** | Exclui saída de build e metadados de IDE | Mantém artefatos gerados fora do versionamento |
+| Resposta pública e tratamento de uploads | O exemplo usa `example.com` e retorna somente campos públicos. O processamento multipart está desabilitado. | O endpoint serve o registro de demonstração documentado sem processar uploads. |
 | 📦 **Superfície mínima de dependências** | Apenas `spring-boot-starter-web` e `spring-boot-starter-test` | Superfície de ataque pequena nesta etapa |
 
 ### Limitações de Segurança Conhecidas
 
 > [!WARNING]
-> Este checkpoint não possui dependência do Spring Security, nem autenticação, nem hashing de senha. Nunca deve ser exposto em rede pública como está.
+> Este checkpoint do workshop local serve um registro fictício e não tem autenticação.
 
 | Limitação | Risco | Caminho de mitigação |
 |------------|------|-----------------|
 | 🔓 **Sem autenticação ou autorização** | `GET /users` é acessível por qualquer um que alcance a porta | Adicionar `spring-boot-starter-security` uma vez que um modelo de autenticação seja projetado |
-| 🔑 **Senha armazenada e retornada em texto puro** | O campo `password` é serializado literalmente na resposta JSON | Nunca retornar campos de senha; introduzir um DTO que exclua campos sensíveis |
 | 🚫 **Sem validação de entrada** | Futuros endpoints de escrita (`POST`/`PUT`) aceitariam dados não validados | Adicionar Bean Validation (`spring-boot-starter-validation`) com `@NotBlank`, `@Email` |
 | 🌐 **Sem configuração de CORS** | Qualquer origem poderia chamar a API uma vez implantada | Configurar `CorsRegistry` explicitamente antes de expor a API a um cliente de navegador |
 | 🧯 **Sem limitação de taxa ou throttling** | Um único endpoint poderia ser chamado em frequência ilimitada | Adicionar uma camada de gateway/filtro se a API se tornar pública |
@@ -610,7 +607,7 @@ stateDiagram-v2
 ### Pré-requisitos
 
 ```bash
-# Java Development Kit 17 ou mais recente
+# Java Development Kit 17
 java -version        # espera-se 17+
 
 # Nenhuma instalação local do Gradle é necessária — o wrapper está commitado.
@@ -620,39 +617,39 @@ java -version        # espera-se 17+
 
 ```bash
 # Compilar e empacotar a aplicação
-./gradlew build
+bash ./gradlew build
 # Saída: build/libs/course-0.0.1-SNAPSHOT.jar
 
 # Compilar apenas, pulando os testes
-./gradlew build -x test
+bash ./gradlew build -x test
 
 # Limpar todos os artefatos de build
-./gradlew clean
+bash ./gradlew clean
 ```
 
 ### Execução
 
 ```bash
 # Executar diretamente via Gradle wrapper (Tomcat embarcado na porta 8080)
-./gradlew bootRun
+bash ./gradlew bootRun
 
 # Ou executar o jar empacotado
 java -jar build/libs/course-0.0.1-SNAPSHOT.jar
 
 # Exercitar o único endpoint
 curl http://localhost:8080/users
-# {"id":1,"name":"Maria","email":"maria@gmail.com","phone":"999999","password":"12345"}
+# {"id":1,"name":"Maria","email":"maria@example.com","phone":"999999"}
 ```
 
 ### Alvos Gradle
 
 | Alvo | Propósito |
 |--------|---------|
-| `./gradlew tasks` | Lista todas as tarefas disponíveis |
-| `./gradlew build` | Compila, testa e empacota o jar |
-| `./gradlew bootRun` | Executa a aplicação com um servidor embarcado |
-| `./gradlew test` | Executa a suíte de testes JUnit 5 |
-| `./gradlew clean` | Apaga `build/` |
+| `bash ./gradlew tasks` | Lista todas as tarefas disponíveis |
+| `bash ./gradlew build` | Compila, testa e empacota o jar |
+| `bash ./gradlew bootRun` | Executa a aplicação com um servidor embarcado |
+| `bash ./gradlew test` | Executa a suíte de testes JUnit 5 |
+| `bash ./gradlew clean` | Apaga `build/` |
 
 ### Configuração de Build
 
@@ -662,6 +659,7 @@ curl http://localhost:8080/users
 | `version` | `0.0.1-SNAPSHOT` | `build.gradle` |
 | `sourceCompatibility` | `17` | `build.gradle` |
 | Plugin Spring Boot | `3.2.4` | `build.gradle` |
+| Versão do Tomcat embutido | `10.1.62` | `build.gradle` |
 | Plugin de gerenciamento de dependências | `1.1.4` | `build.gradle` |
 | `spring.application.name` | `course` | `application.properties` |
 | Nome do projeto raiz | `course` | `settings.gradle` |
@@ -680,7 +678,7 @@ curl http://localhost:8080/users
 ```mermaid
 flowchart TB
     subgraph TEST["🧪 src/test/java/com/course/course"]
-        T1["CourseApplicationTests.java\n─────────────\n@SpringBootTest\ncontextLoads()\nSem asserções além do bootstrap de contexto"]
+        T1["CourseApplicationTests.java\n─────────────\n@SpringBootTest\ncontextLoads()\nContrato de GET /users com MockMvc"]
     end
     subgraph RUNNER["⚙️ Execução"]
         R1["JUnit 5 (Jupiter)"]
@@ -695,15 +693,15 @@ flowchart TB
 
 | Arquivo de teste | Localização | O que verifica |
 |-----------|----------|-------------------|
-| `CourseApplicationTests.java` | `src/test/java/com/course/course/` | O `ApplicationContext` Spring completo inicializa sem lançar exceção — um teste de fumaça, não um teste de comportamento |
+| `CourseApplicationTests.java` | `src/test/java/com/course/course/` | `MockMvc` verifica os campos públicos exatos do JSON de `GET /users`. `contextLoads()` verifica a inicialização do Spring. |
 
-Atualmente **não há testes de controlador** (ex.: `MockMvc` contra `GET /users`) e **não há testes unitários** para `User.equals()`/`hashCode()`.
+A cobertura unitária de `User.equals()` e `hashCode()` permanece pendente.
 
 ### Executando os Testes
 
 ```bash
 # Executar a suíte completa de testes
-./gradlew test
+bash ./gradlew test
 
 # Relatório HTML
 # build/reports/tests/test/index.html
@@ -713,12 +711,12 @@ Atualmente **não há testes de controlador** (ex.: `MockMvc` contra `GET /users
 
 | # | Cenário | Resultado esperado |
 |---|----------|-----------------|
-| 1 | Executar `./gradlew bootRun` | Aplicação inicia, Tomcat embarcado escuta na porta 8080 |
+| 1 | Executar `bash ./gradlew bootRun` | Aplicação inicia, Tomcat embarcado escuta na porta 8080 |
 | 2 | `curl http://localhost:8080/users` | Retorna HTTP 200 com o payload JSON fixo da Maria |
 | 3 | `curl -i http://localhost:8080/users` (headers) | `Content-Type: application/json` |
 | 4 | `curl http://localhost:8080/users/1` | Retorna HTTP 404 — nenhum mapeamento de path-variable existe ainda |
 | 5 | `curl -X POST http://localhost:8080/users` | Retorna HTTP 405 Method Not Allowed — nenhum `@PostMapping` existe |
-| 6 | Executar `./gradlew test` | `contextLoads()` passa, confirmando ausência de erros de wiring de bean |
+| 6 | Executar `bash ./gradlew test` | `contextLoads()` passa, confirmando ausência de erros de wiring de bean |
 | 7 | Parar e reiniciar a aplicação | Os dados são reiniciados a cada execução, confirmando que não há persistência |
 
 ---
@@ -760,7 +758,7 @@ curl -i http://localhost:8080/users
 unzip -p build/libs/course-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF
 
 # Listar dependências declaradas efetivamente resolvidas
-./gradlew dependencies --configuration runtimeClasspath
+bash ./gradlew dependencies --configuration runtimeClasspath
 ```
 
 ### Códigos de Resposta Padronizados
@@ -788,9 +786,8 @@ unzip -p build/libs/course-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF
 |----------|-------|--------|
 | 🗄️ **Sem persistência** | Nenhuma `@Entity`, `JpaRepository`, driver de banco de dados ou configuração de datasource existe | ⚠️ Aberto — próximo passo esperado do curso |
 | 🔢 **`findAll()` retorna um objeto, não uma lista** | O nome do método sugere uma coleção, mas o tipo de retorno é `ResponseEntity<User>` | ⚠️ Aberto |
-| 🔐 **Senha exposta na resposta da API** | `password` é serializado em JSON como texto puro | ⚠️ Aberto |
 | 🚫 **Sem validação de entrada** | Nenhuma dependência ou anotação de Bean Validation em `User` | ⚠️ Aberto |
-| 🧪 **Cobertura de testes mínima** | Apenas um teste de fumaça de carregamento de contexto existe; nenhum teste de controlador ou unitário | ⚠️ Aberto |
+| 🧪 **Cobertura de testes mínima** | Os testes cobrem o contexto e o contrato JSON. A igualdade de usuários ainda precisa de teste unitário. | ⚠️ Aberto |
 | 🌐 **Sem CRUD além de leitura** | Nenhum mapeamento `POST`/`PUT`/`DELETE` existe | ⬜ Planejado — roteiro do curso |
 | 🔓 **Sem Spring Security** | Nenhuma dependência de autenticação/autorização declarada | ➕ Intencional nesta etapa — ainda não coberto no workshop |
 | 📄 **Único registro fixo** | O endpoint sempre retorna o mesmo usuário "Maria", independentemente da entrada | ➕ Intencional — este é o checkpoint pré-persistência |

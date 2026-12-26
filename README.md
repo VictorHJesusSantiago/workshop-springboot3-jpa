@@ -110,7 +110,7 @@ What exists today is a minimal, runnable Spring Boot 3 application that starts a
 |-----------|-------------|
 | 🚀 **Bootable Application** | Start a Spring Boot 3 application via `CourseApplication.main` |
 | 🌐 **REST Exposure** | Expose an HTTP endpoint at `/users` returning JSON |
-| 🧍 **Domain Modeling** | Represent a user with `id`, `name`, `email`, `phone`, `password` fields |
+| 🧍 **Domain Modeling** | Represent a user with `id`, `name`, `email`, `phone` fields |
 | 🧪 **Test Scaffolding** | Provide a Spring context-load smoke test |
 | 🧱 **Build Reproducibility** | Build and run consistently via the Gradle Wrapper |
 | 📚 **Course Foundation** | Serve as the starting commit onto which JPA, Spring Data, and a database will be layered in later course steps |
@@ -137,7 +137,7 @@ flowchart TB
     end
 
     subgraph DOMAIN["🧍  DOMAIN LAYER"]
-        ENTITY["User.java\n─────────────────────\nid, name, email\nphone, password\nSerializable · equals/hashCode(id)"]
+        ENTITY["User.java\n─────────────────────\nid, name, email\nphone\nSerializable · equals/hashCode(id)"]
     end
 
     subgraph CONFIG["⚙️  CONFIGURATION"]
@@ -307,7 +307,7 @@ workshop-springboot3-jpa/
 │   │   ├── 📂 java/com/course/course/
 │   │   │   ├── 📄 CourseApplication.java       # @SpringBootApplication entry point
 │   │   │   ├── 📂 entities/
-│   │   │   │   └── 📄 User.java                # Plain POJO: id, name, email, phone, password
+│   │   │   │   └── 📄 User.java                # Plain POJO: id, name, email, phone
 │   │   │   └── 📂 resources/
 │   │   │       └── 📄 UserResource.java        # @RestController — GET /users
 │   │   │
@@ -356,13 +356,12 @@ The single entry point of the application.
 | `name` | `String` | Full name |
 | `email` | `String` | Not validated, no `@Email` annotation |
 | `phone` | `String` | Free-text, no format constraint |
-| `password` | `String` | Stored and returned as plain text; see [Security](#-security) |
 
 | Contract | Implementation |
 |----------|-----------------|
 | `Serializable` | Implements the marker interface with `serialVersionUID = 1L` |
 | No-args constructor | Required for frameworks that instantiate via reflection |
-| All-args constructor | `User(Long, String, String, String, String)` |
+| All-args constructor | `User(Long, String, String, String)` |
 | Getters/Setters | Standard JavaBean accessors for every field |
 | `equals()` / `hashCode()` | Identity based solely on `id`, via `Objects.hash(id)` / `Objects.equals(id, other.id)` |
 
@@ -379,7 +378,7 @@ The single entry point of the application.
 | Method | `findAll()` |
 | HTTP verb | `@GetMapping` (no path suffix → responds to `GET /users`) |
 | Return type | `ResponseEntity<User>` |
-| Behavior | Constructs `new User(1L, "Maria", "maria@gmail.com", "999999", "12345")` inline and returns it wrapped in `ResponseEntity.ok()` |
+| Behavior | Constructs `new User(1L, "Maria", "maria@example.com", "999999")` inline and returns it wrapped in `ResponseEntity.ok()` |
 
 > [!NOTE]
 > The method name `findAll` suggests a collection, but the current implementation returns a single `User` object, not a `List<User>`. This mismatch is expected to be resolved once a repository-backed implementation is introduced.
@@ -407,7 +406,7 @@ The single entry point of the application.
 
 | # | Rule | Enforcement |
 |---|------|-------------|
-| BR-01 | A `User` is uniquely identified by its `id` field alone | `equals()`/`hashCode()` use only `id`, ignoring name/email/phone/password |
+| BR-01 | A `User` is uniquely identified by its `id` field alone | `equals()`/`hashCode()` use only `id`, ignoring name/email/phone |
 | BR-02 | Two `User` instances with the same `id` (including both `null`) are considered equal | `Objects.equals(id, other.id)` semantics |
 | BR-03 | A `User` may be constructed with all fields unset via the no-args constructor | `public User() {}` |
 
@@ -416,7 +415,7 @@ The single entry point of the application.
 | # | Rule | Enforcement |
 |---|------|-------------|
 | BR-04 | `GET /users` always returns HTTP 200 with a body | `ResponseEntity.ok().body(u)`, no conditional branching exists |
-| BR-05 | The returned user is currently a fixed, hardcoded record | `new User(1L, "Maria", "maria@gmail.com", "999999", "12345")` literal in `findAll()` |
+| BR-05 | The returned user is currently a fixed, hardcoded record | `new User(1L, "Maria", "maria@example.com", "999999")` literal in `findAll()` |
 | BR-06 | The response body is serialized to JSON automatically | Default Jackson message converter from `spring-boot-starter-web` |
 
 ---
@@ -434,7 +433,7 @@ The single entry point of the application.
 | **RF-02** | The system shall expose a `GET /users` HTTP endpoint | 🔴 High | ✅ Implemented |
 | **RF-03** | The endpoint shall return a JSON-serialized `User` object | 🔴 High | ✅ Implemented |
 | **RF-04** | The endpoint shall respond with HTTP 200 on success | 🟡 Medium | ✅ Implemented |
-| **RF-05** | The `User` domain type shall expose `id`, `name`, `email`, `phone`, `password` | 🔴 High | ✅ Implemented |
+| **RF-05** | The `User` domain type shall expose `id`, `name`, `email`, `phone` | 🔴 High | ✅ Implemented |
 | **RF-06** | `User` instances shall support value comparison via `equals`/`hashCode` on `id` | 🟡 Medium | ✅ Implemented |
 | **RF-07** | The application shall load its Spring context successfully at startup | 🔴 High | ✅ Implemented |
 | **RF-08** | The endpoint shall return a collection of users, not a single fixed record | 🔴 High | ⬜ Planned |
@@ -489,9 +488,8 @@ erDiagram
     USER {
         Long id "manually assigned, e.g. 1L"
         string name "e.g. Maria"
-        string email "e.g. maria@gmail.com, unvalidated"
+        string email "e.g. maria@example.com, unvalidated"
         string phone "e.g. 999999, free text"
-        string password "plain text, no hashing"
     }
     HTTP_RESPONSE ||--|| USER : "wraps exactly one instance of"
     HTTP_RESPONSE {
@@ -511,7 +509,6 @@ erDiagram
 | `name` | `String` | None enforced |
 | `email` | `String` | None enforced (no `@Email`, no uniqueness check) |
 | `phone` | `String` | None enforced |
-| `password` | `String` | None enforced; stored and serialized as plain text |
 
 ---
 
@@ -548,7 +545,7 @@ sequenceDiagram
 
     C->>T: GET /users
     T->>R: dispatch to findAll()
-    R->>U: new User(1L, "Maria", "maria@gmail.com", "999999", "12345")
+    R->>U: new User(1L, "Maria", "maria@example.com", "999999")
     U-->>R: constructed instance
     R->>R: ResponseEntity.ok().body(u)
     R-->>T: 200 OK + JSON body
@@ -582,17 +579,17 @@ stateDiagram-v2
 |---------|---------------|--------|
 | 🔒 **No secrets in source** | No API keys, DB credentials, or tokens in `application.properties` or elsewhere | Nothing sensitive to leak from this checkpoint |
 | 🧾 **`.gitignore` present** | Excludes build output and IDE metadata | Keeps generated artifacts out of version control |
+| Public response and upload handling | The example uses `example.com` and returns only public fields. Multipart parsing is disabled. | The endpoint serves the documented demo record without processing file uploads. |
 | 📦 **Minimal dependency surface** | Only `spring-boot-starter-web` and `spring-boot-starter-test` | Small attack surface at this stage |
 
 ### Known Security Limitations
 
 > [!WARNING]
-> This checkpoint has no Spring Security dependency, no authentication, and no password hashing. It should never be exposed on a public network as-is.
+> This local workshop checkpoint serves a fictional record and has no authentication.
 
 | Limitation | Risk | Mitigation path |
 |------------|------|-----------------|
 | 🔓 **No authentication or authorization** | `GET /users` is reachable by anyone who can reach the port | Add `spring-boot-starter-security` once an auth model is designed |
-| 🔑 **Password stored and returned as plain text** | The `password` field is serialized verbatim in the JSON response | Never return password fields; introduce a DTO that excludes sensitive fields |
 | 🚫 **No input validation** | Future write endpoints (`POST`/`PUT`) would accept unvalidated data | Add Bean Validation (`spring-boot-starter-validation`) with `@NotBlank`, `@Email` |
 | 🌐 **No CORS configuration** | Any origin could call the API once deployed | Configure `CorsRegistry` explicitly before exposing the API to a browser client |
 | 🧯 **No rate limiting or request throttling** | A single endpoint could be hit at unlimited frequency | Add a gateway/filter layer if the API becomes public |
@@ -610,7 +607,7 @@ stateDiagram-v2
 ### Prerequisites
 
 ```bash
-# Java Development Kit 17 or newer
+# Java Development Kit 17
 java -version        # expect 17+
 
 # No local Gradle install required — the wrapper is committed.
@@ -620,39 +617,39 @@ java -version        # expect 17+
 
 ```bash
 # Compile and package the application
-./gradlew build
+bash ./gradlew build
 # Output: build/libs/course-0.0.1-SNAPSHOT.jar
 
 # Compile only, skipping tests
-./gradlew build -x test
+bash ./gradlew build -x test
 
 # Clean all build artifacts
-./gradlew clean
+bash ./gradlew clean
 ```
 
 ### Execution
 
 ```bash
 # Run directly via the Gradle wrapper (embedded Tomcat on port 8080)
-./gradlew bootRun
+bash ./gradlew bootRun
 
 # Or run the packaged jar
 java -jar build/libs/course-0.0.1-SNAPSHOT.jar
 
 # Exercise the only endpoint
 curl http://localhost:8080/users
-# {"id":1,"name":"Maria","email":"maria@gmail.com","phone":"999999","password":"12345"}
+# {"id":1,"name":"Maria","email":"maria@example.com","phone":"999999"}
 ```
 
 ### Gradle Targets
 
 | Target | Purpose |
 |--------|---------|
-| `./gradlew tasks` | List every available task |
-| `./gradlew build` | Compile, test, and package the jar |
-| `./gradlew bootRun` | Run the application with an embedded server |
-| `./gradlew test` | Run the JUnit 5 test suite |
-| `./gradlew clean` | Delete `build/` |
+| `bash ./gradlew tasks` | List every available task |
+| `bash ./gradlew build` | Compile, test, and package the jar |
+| `bash ./gradlew bootRun` | Run the application with an embedded server |
+| `bash ./gradlew test` | Run the JUnit 5 test suite |
+| `bash ./gradlew clean` | Delete `build/` |
 
 ### Build Configuration
 
@@ -662,6 +659,7 @@ curl http://localhost:8080/users
 | `version` | `0.0.1-SNAPSHOT` | `build.gradle` |
 | `sourceCompatibility` | `17` | `build.gradle` |
 | Spring Boot plugin | `3.2.4` | `build.gradle` |
+| Embedded Tomcat override | `10.1.62` | `build.gradle` |
 | Dependency management plugin | `1.1.4` | `build.gradle` |
 | `spring.application.name` | `course` | `application.properties` |
 | Root project name | `course` | `settings.gradle` |
@@ -680,7 +678,7 @@ curl http://localhost:8080/users
 ```mermaid
 flowchart TB
     subgraph TEST["🧪 src/test/java/com/course/course"]
-        T1["CourseApplicationTests.java\n─────────────\n@SpringBootTest\ncontextLoads()\nNo assertions beyond context bootstrap"]
+        T1["CourseApplicationTests.java\n─────────────\n@SpringBootTest\ncontextLoads()\nMockMvc contract for GET /users"]
     end
     subgraph RUNNER["⚙️ Execution"]
         R1["JUnit 5 (Jupiter)"]
@@ -695,15 +693,15 @@ flowchart TB
 
 | Test file | Location | What it verifies |
 |-----------|----------|-------------------|
-| `CourseApplicationTests.java` | `src/test/java/com/course/course/` | The full Spring `ApplicationContext` bootstraps without throwing — a smoke test, not a behavioral test |
+| `CourseApplicationTests.java` | `src/test/java/com/course/course/` | `MockMvc` verifies the exact public JSON fields of `GET /users`. `contextLoads()` checks Spring startup. |
 
-There are currently **no controller tests** (e.g. `MockMvc` against `GET /users`) and **no unit tests** for `User.equals()`/`hashCode()`.
+Unit coverage for `User.equals()` and `hashCode()` remains open.
 
 ### Running the Tests
 
 ```bash
 # Run the full test suite
-./gradlew test
+bash ./gradlew test
 
 # HTML report
 # build/reports/tests/test/index.html
@@ -713,12 +711,12 @@ There are currently **no controller tests** (e.g. `MockMvc` against `GET /users`
 
 | # | Scenario | Expected result |
 |---|----------|-----------------|
-| 1 | Run `./gradlew bootRun` | Application starts, embedded Tomcat listens on port 8080 |
+| 1 | Run `bash ./gradlew bootRun` | Application starts, embedded Tomcat listens on port 8080 |
 | 2 | `curl http://localhost:8080/users` | Returns HTTP 200 with the hardcoded Maria JSON payload |
 | 3 | `curl -i http://localhost:8080/users` (headers) | `Content-Type: application/json` |
 | 4 | `curl http://localhost:8080/users/1` | Returns HTTP 404 — no path-variable mapping exists yet |
 | 5 | `curl -X POST http://localhost:8080/users` | Returns HTTP 405 Method Not Allowed — no `@PostMapping` exists |
-| 6 | Run `./gradlew test` | `contextLoads()` passes, confirming no bean-wiring errors |
+| 6 | Run `bash ./gradlew test` | `contextLoads()` passes, confirming no bean-wiring errors |
 | 7 | Stop and restart the application | Data resets each run, confirming there is no persistence |
 
 ---
@@ -760,7 +758,7 @@ curl -i http://localhost:8080/users
 unzip -p build/libs/course-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF
 
 # List declared dependencies actually resolved
-./gradlew dependencies --configuration runtimeClasspath
+bash ./gradlew dependencies --configuration runtimeClasspath
 ```
 
 ### Standardized Response Codes
@@ -788,9 +786,8 @@ unzip -p build/libs/course-0.0.1-SNAPSHOT.jar META-INF/MANIFEST.MF
 |----------|-------|--------|
 | 🗄️ **No persistence** | No `@Entity`, `JpaRepository`, database driver, or datasource configuration exists | ⚠️ Open — expected next step of the course |
 | 🔢 **`findAll()` returns one object, not a list** | Method name implies a collection, but the return type is `ResponseEntity<User>` | ⚠️ Open |
-| 🔐 **Password exposed in the API response** | `password` is serialized to JSON in plain text | ⚠️ Open |
 | 🚫 **No input validation** | No Bean Validation dependency or annotations on `User` | ⚠️ Open |
-| 🧪 **Minimal test coverage** | Only a context-load smoke test exists; no controller or unit tests | ⚠️ Open |
+| 🧪 **Minimal test coverage** | The context and JSON contract are covered. User equality still has no unit test. | ⚠️ Open |
 | 🌐 **No CRUD beyond read** | No `POST`/`PUT`/`DELETE` mappings exist | ⬜ Planned — course roadmap |
 | 🔓 **No Spring Security** | No authentication/authorization dependency declared | ➕ Intentional at this stage — not yet covered in the workshop |
 | 📄 **Single hardcoded record** | The endpoint always returns the same "Maria" user regardless of input | ➕ Intentional — this is the pre-persistence checkpoint |
